@@ -120,8 +120,17 @@ select{min-height:44px;border:2px solid #fff;border-radius:999px;background:#fff
 .empty svg{width:110px;height:auto}
 .empty img.pair{width:min(260px,80%);height:auto}
 .empty p{margin:0}
-.peekbox{display:flex;justify-content:center;overflow:hidden;margin:36px -16px 0}
-.peekbox img{display:block;height:clamp(76px,11vw,140px);width:auto;max-width:none}
+.peekbox{margin:36px -16px 0}
+.peek-one{display:block;width:min(100%,1346px);max-width:none;height:auto;margin:0 auto}
+.peek-two{display:none}
+@media (max-width:600px){
+  .peek-one{display:none}
+  .peek-two{display:block}
+  .peek-two i{display:block;position:relative;aspect-ratio:1000/208;background:url(img/peek.png) no-repeat left bottom/200% 100%}
+  .peek-two i+i{background-position:right bottom}
+  .peek-two i:first-child{margin-bottom:12px}
+  .peek-two i:first-child::after{content:"";position:absolute;left:10px;right:10px;bottom:-12px;height:14px;border-radius:999px;background:var(--bg);box-shadow:0 3px 0 var(--pink-m)}
+}
 .peek{width:min(420px,90%);height:auto}
 
 /* 按鈕與表單 */
@@ -351,7 +360,8 @@ textarea{resize:vertical}
     </div>
     <div id="list"></div>
     <div class="peekbox" aria-hidden="true">
-      <img class="art" src="img/peek.png" alt="" width="2000" height="208" loading="lazy">
+      <img class="art peek-one" src="img/peek.png" alt="" width="2000" height="208" loading="lazy">
+      <div class="art peek-two"><i></i><i></i></div>
       <svg class="peek svgart" viewBox="0 0 420 96">
         <use href="#m-clap" x="40" y="14" width="120" height="144"/>
         <use href="#m-pop" x="150" y="0" width="128" height="160"/>
