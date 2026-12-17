@@ -106,6 +106,10 @@ select{min-height:44px;border:2px solid #fff;border-radius:999px;background:#fff
 .chk:hover i{color:var(--pink-m)}
 .chk[aria-pressed=true] i{background:var(--pink-d);border-color:#fff;color:#fff}
 .da{margin:6px 2px 0;font-size:13px;font-weight:700;color:var(--pink-d)}
+.rs{display:flex;gap:1px;margin:6px 1px 0}
+.rs svg{width:18px;height:18px}
+.star{fill:var(--pink-l);stroke:var(--pink-m);stroke-width:1.6;stroke-linejoin:round}
+.star.on{fill:var(--yel);stroke:#e2a400}
 .pst{position:relative;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:var(--pink-l)}
 .pst img{display:block;width:100%;height:100%;object-fit:cover}
 .ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:14px;text-align:center}
@@ -193,6 +197,19 @@ textarea{resize:vertical}
 .db h3:first-child{margin-top:0}
 .cov{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .msg{margin:14px 0 0;font-weight:700;color:var(--pink-d);min-height:1.5em}
+@media(min-width:601px){dialog.rate{width:min(420px,calc(100% - 24px))}}
+.rb{padding:26px 22px 18px;text-align:center}
+.rb h2{margin:0;font-size:24px;font-weight:800;color:var(--pink-d)}
+.rt{margin:6px 0 0;font-weight:800;font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rq{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.rstars{display:flex;justify-content:center;gap:2px;margin:8px 0 0}
+.rstars button{width:54px;height:54px;padding:4px;border:0;border-radius:14px;background:none;cursor:pointer}
+.rstars button:focus-visible{outline:3px solid var(--ink)}
+.rstars svg{display:block;width:100%;height:100%;transition:transform .12s}
+.rstars button:active svg{transform:scale(.88)}
+.rstars.sm{justify-content:flex-start;margin:0 0 0 -4px}
+.rstars.sm button{width:46px;height:46px}
+.rlab{min-height:1.5em;margin:4px 0 0;font-weight:800;color:var(--pink-d)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;width:max-content;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(74,58,64,.3)}
 .toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:800}
 @media(max-width:600px){
@@ -414,6 +431,10 @@ textarea{resize:vertical}
         <legend>類型 <small>可複選</small></legend>
         <div class="chips fchips" id="f-genres"></div>
       </fieldset>
+      <fieldset id="f-ratebox" hidden>
+        <legend>評分 <small>再點一次同一顆星可以清除</small></legend>
+        <div class="rstars sm" id="f-stars"></div>
+      </fieldset>
 
       <label class="lab" for="f-note">備註</label>
       <textarea id="f-note" rows="2" placeholder="誰推薦的、想跟誰一起看…"></textarea>
@@ -454,6 +475,23 @@ textarea{resize:vertical}
       </div>
       <p class="msg" id="s-msg" role="status"></p>
     </div>
+  </div>
+</dialog>
+
+<dialog id="drate" class="rate" aria-labelledby="drate-h">
+  <div class="sheet">
+    <div class="rb">
+      <h2 id="drate-h">看完了！</h2>
+      <p class="rt" id="rate-title"></p>
+      <p class="rq">給幾顆星？點一下就完成</p>
+      <div class="rstars" id="rate-stars" role="group" aria-label="評分"></div>
+      <p class="rlab" id="rate-lab" aria-live="polite">&nbsp;</p>
+    </div>
+    <footer class="df">
+      <button type="button" class="btn s ghost" id="rate-cancel">取消</button>
+      <span class="sp"></span>
+      <button type="button" class="btn s ghost" id="rate-skip">先不評分</button>
+    </footer>
   </div>
 </dialog>
 
@@ -507,17 +545,17 @@ const W = 'https://upload.wikimedia.org/wikipedia/zh/';
 const Z = 'https://zh.wikipedia.org/zh-tw/';
 const SAMPLES = [
   ['寄生上流','movie','kr',['喜劇','驚悚'],'0/00/Parasite_%282019_film%29.jpg','寄生上流','朋友說一定要看'],
-  ['你的名字。','movie','jp',['動畫','愛情','奇幻'],'4/4e/Your_name_poster.jpg','你的名字。','',1],
+  ['你的名字。','movie','jp',['動畫','愛情','奇幻'],'4/4e/Your_name_poster.jpg','你的名字。','',5],
   ['那些年，我們一起追的女孩','movie','tw',['愛情'],'6/6a/You_Are_the_Apple_of_My_Eye.jpg','那些年，我們一起追的女孩',''],
   ['奧本海默','movie','west',['劇情','驚悚'],'7/7a/Oppenheimer_%28film%29_poster.jpg','奧本海默_(電影)',''],
   ['黑暗榮耀','series','kr',['驚悚','犯罪'],'9/97/The_Glory_%28TV_series%29.jpg','黑暗荣耀','週末一口氣追完'],
-  ['想見你','series','tw',['愛情','奇幻'],'7/77/Someday_or_One_Day.png','想見你_(電視劇)','',1],
+  ['想見你','series','tw',['愛情','奇幻'],'7/77/Someday_or_One_Day.png','想見你_(電視劇)','',4],
   ['繁花','series','cn',['劇情'],'7/71/Blossoms_Shanghai.jpeg','繁花_(電視劇)',''],
   ['大熊餐廳','series','west',['喜劇','劇情'],'e/ea/The_Bear_Poster_2022.png','大熊餐廳',''],
   ['法醫女王','series','jp',['懸疑'],'6/60/UNNATURAL_poster.png','法醫女王','']
 ].map(([title, kind, region, genres, p, w, note, done], i) => ({
   id: 'sample' + i, title, kind, region, genres, poster: W + p, wiki: Z + encodeURIComponent(w),
-  note, added: 1700000000000 - i * 1000, done: !!done, doneAt: done ? Date.now() - i * 86400000 : 0, sample: true
+  note, added: 1700000000000 - i * 1000, done: !!done, doneAt: done ? Date.now() - i * 86400000 : 0, rating: done || 0, sample: true
 }));
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -537,7 +575,8 @@ function norm(x) {
     id: String(x.id || uid()), title: String(x.title).trim().slice(0, 200), kind, region,
     genres: Array.isArray(x.genres) ? x.genres.filter(g => GENRES.includes(g)) : [],
     poster: safeImg(x.poster), wiki: safeLink(x.wiki), note: String(x.note || '').slice(0, 500),
-    added: Number(x.added) || Date.now(), done: !!x.done, doneAt: 0
+    added: Number(x.added) || Date.now(), done: !!x.done, doneAt: 0,
+    rating: Math.max(0, Math.min(5, Math.round(Number(x.rating) || 0)))
   };
   if (it.done) it.doneAt = Number(x.doneAt) || it.added;
   if (x.sample) it.sample = true;
@@ -583,12 +622,17 @@ function visible(kind) {
   if (ui.genre) r = r.filter(it => it.genres.includes(ui.genre));
   if (q) r = r.filter(it => [it.title, it.note, it.genres.join(' '), regLabel(it.kind, it.region)].join(' ').toLowerCase().includes(q));
   const s = ui.sort, t = it => ui.view === 'done' ? it.doneAt : it.added;
-  r.sort(s === 'old' ? (a, b) => t(a) - t(b) : s === 'name' ? (a, b) => a.title.localeCompare(b.title, 'zh-Hant-TW') : (a, b) => t(b) - t(a));
+  r.sort(s === 'old' ? (a, b) => t(a) - t(b) : s === 'name' ? (a, b) => a.title.localeCompare(b.title, 'zh-Hant-TW')
+    : s === 'rate' ? (a, b) => (b.rating || 0) - (a.rating || 0) || b.doneAt - a.doneAt : (a, b) => t(b) - t(a));
   return r;
 }
 
 const sparkMini = '<svg aria-hidden="true"><use href="#i-spark" width="100%" height="100%"/></svg>';
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAR_D = 'M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z';
+const starSvg = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_D}"/></svg>`;
+const starRow = v => [1, 2, 3, 4, 5].map(i => starSvg(i <= v)).join('');
+const RATE_LAB = ['', '不太行', '普通', '還不錯', '很好看', '超推！'];
 function card(it) {
   const p = safeImg(it.poster);
   const g = it.genres.map(x => `<span>${esc(x)}</span>`).join('');
@@ -596,7 +640,7 @@ function card(it) {
     <button type="button" class="chk" aria-pressed="${it.done}" aria-label="${it.done ? '移回待看清單' : '看完了，移到完成清單'}：${esc(it.title)}"><i>${tick}</i></button>
     <div class="hit" role="button" tabindex="0" aria-label="${esc(it.title)}，點一下編輯">
       <div class="pst">${p ? `<img src="${esc(p)}" alt="" loading="lazy" data-poster>` : ''}<div class="ph"${p ? ' hidden' : ''}>${sparkMini}<b>${esc(it.title)}</b></div><span class="tag">${esc(regLabel(it.kind, it.region))}</span></div>
-      <h3>${esc(it.title)}</h3>${g ? `<div class="gs">${g}</div>` : ''}${it.done ? `<p class="da">看完於 ${fmtDate(it.doneAt)}</p>` : ''}${it.note ? `<p class="nt">${esc(it.note)}</p>` : ''}
+      <h3>${esc(it.title)}</h3>${it.done && it.rating ? `<p class="rs" aria-label="${it.rating} 顆星（滿分 5 顆）">${starRow(it.rating)}</p>` : ''}${g ? `<div class="gs">${g}</div>` : ''}${it.done ? `<p class="da">看完於 ${fmtDate(it.doneAt)}</p>` : ''}${it.note ? `<p class="nt">${esc(it.note)}</p>` : ''}
     </div>
   </article>`;
 }
@@ -606,10 +650,12 @@ function render() {
   $('#n-todo').textContent = items.length - nd; $('#n-done').textContent = nd;
   $$('.view').forEach(b => { const on = b.dataset.view === ui.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $$('.tab').forEach(b => { const on = b.dataset.tab === ui.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const so = $('#sort').options, dv = ui.view === 'done';
+  const dv = ui.view === 'done';
   const hero = $('#hero-art'), hsrc = dv ? 'img/hero-done.png' : 'img/hero-todo.png';
   if (hero.getAttribute('src') !== hsrc) { hero.setAttribute('src', hsrc); hero.width = dv ? 880 : 1100; hero.height = dv ? 335 : 478; }
-  so[0].text = dv ? '最近看完' : '最新加入'; so[1].text = dv ? '最早看完' : '最早加入';
+  if (!dv && ui.sort === 'rate') ui.sort = 'new';
+  const sorts = dv ? [['new', '最近看完'], ['old', '最早看完'], ['name', '依片名'], ['rate', '星級最高']] : [['new', '最新加入'], ['old', '最早加入'], ['name', '依片名']];
+  $('#sort').innerHTML = sorts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
   $('#genre').value = ui.genre; $('#sort').value = ui.sort;
   $('#sample').hidden = !items.some(i => i.sample);
 
@@ -654,26 +700,61 @@ $('.views').addEventListener('click', e => { const b = e.target.closest('.view')
 $('#list').addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { if (a.dataset.act === 'add') openNew(); else { ui.region = 'all'; ui.genre = ''; ui.q = ''; $('#q').value = ''; saveUi(); render(); } return; }
-  const k = e.target.closest('.chk'); if (k) { toggleDone(k.closest('.card').dataset.id); return; }
+  const k = e.target.closest('.chk');
+  if (k) { const id = k.closest('.card').dataset.id, it = items.find(x => x.id === id); if (it && !it.done) openRate(id); else setDone(id, false); return; }
   const h = e.target.closest('.hit'); if (h) openEdit(h.closest('.card').dataset.id);
 });
 $('#list').addEventListener('keydown', e => {
   const h = e.target.closest('.hit');
   if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEdit(h.closest('.card').dataset.id); }
 });
-function toggleDone(id) {
+function setDone(id, done, rating) {
   const it = items.find(x => x.id === id); if (!it) return;
-  const prev = { done: it.done, doneAt: it.doneAt };
-  it.done = !it.done; it.doneAt = it.done ? Date.now() : 0;
+  const prev = { done: it.done, doneAt: it.doneAt, rating: it.rating || 0 };
+  it.done = done; it.doneAt = done ? Date.now() : 0;
+  if (rating !== undefined) it.rating = rating;
   save(); render();
-  toast(it.done ? `《${it.title}》移到完成清單` : `《${it.title}》移回待看清單`, '復原', () => { Object.assign(it, prev); save(); render(); });
+  const t = `《${it.title}》`;
+  toast(done ? `${t}${it.rating ? ' ' + '★'.repeat(it.rating) : ''} 移到完成清單` : `${t}移回待看清單`, '復原', () => { Object.assign(it, prev); save(); render(); });
 }
+
+/* ---------- 看完評分 ---------- */
+const drate = $('#drate');
+let rateId = null, rateBusy = false;
+const rateOf = () => (items.find(x => x.id === rateId) || {}).rating || 0;
+$('#rate-stars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" aria-label="${i} 顆星：${RATE_LAB[i]}">${starSvg(false)}</button>`).join('');
+function paintRate(v) {
+  $$('#rate-stars svg').forEach((s, i) => s.classList.toggle('on', i < v));
+  $('#rate-lab').textContent = RATE_LAB[v] || '\u00a0';
+}
+function openRate(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  rateId = id; rateBusy = false;
+  $('#rate-title').textContent = `《${it.title}》`;
+  paintRate(it.rating || 0);
+  drate.showModal();
+}
+$('#rate-stars').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || rateBusy) return;
+  rateBusy = true; const v = +b.dataset.v; paintRate(v);
+  setTimeout(() => { drate.close(); setDone(rateId, true, v); }, 320);
+});
+const previewRate = e => { const b = e.target.closest('button'); if (b && !rateBusy) paintRate(+b.dataset.v); };
+$('#rate-stars').addEventListener('mouseover', previewRate);
+$('#rate-stars').addEventListener('focusin', previewRate);
+$('#rate-stars').addEventListener('mouseleave', () => { if (!rateBusy) paintRate(rateOf()); });
+$('#rate-skip').addEventListener('click', () => { drate.close(); setDone(rateId, true); });
+$('#rate-cancel').addEventListener('click', () => drate.close());
+drate.addEventListener('click', e => { if (e.target === drate) drate.close(); });
 $('#b-clear').addEventListener('click', () => { items = items.filter(x => !x.sample); save(); render(); toast('範例清掉了'); });
 
 /* ---------- 新增／編輯 ---------- */
 const dlg = $('#dlg');
 const HINT = '輸入片名，會自動到維基百科找海報和分類。';
-let editId = null, draft = { poster: '', wiki: '' }, results = [], src = 'zh', seq = 0, ctrl = null, tmr = 0;
+let editId = null, draft = { poster: '', wiki: '' }, results = [], src = 'zh', seq = 0, ctrl = null, tmr = 0, draftRating = 0;
+$('#f-stars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" aria-label="${i} 顆星：${RATE_LAB[i]}">${starSvg(false)}</button>`).join('');
+function paintF() { $$('#f-stars button').forEach((b, i) => { b.querySelector('svg').classList.toggle('on', i < draftRating); b.setAttribute('aria-pressed', i + 1 === draftRating); }); }
+$('#f-stars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v; draftRating = draftRating === v ? 0 : v; paintF(); });
 
 const status = (t, err) => { const el = $('#f-status'); el.textContent = t; el.classList.toggle('err', !!err); };
 const curKind = () => $('#k-series').checked ? 'series' : 'movie';
@@ -699,6 +780,7 @@ function fill(it) {
   $('#k-' + (it.kind === 'series' ? 'series' : 'movie')).checked = true;
   renderFRegions(it.region || '');
   setGenres(it.genres || []);
+  draftRating = it.rating || 0; $('#f-ratebox').hidden = !it.done; paintF();
   results = []; $('#results').innerHTML = '';
   status(HINT); $('#f-err').textContent = '';
   renderPoster(); renderWiki();
@@ -872,6 +954,7 @@ $('#form').addEventListener('submit', e => {
     genres: $$('#f-genres input:checked').map(x => x.value),
     poster: safeImg(draft.poster), wiki: safeLink(draft.wiki), note: $('#f-note').value.trim()
   };
+  if (editId && !$('#f-ratebox').hidden) data.rating = draftRating;
   const hadSamples = items.some(x => x.sample);
   let msg;
   if (editId) {
@@ -879,7 +962,7 @@ $('#form').addEventListener('submit', e => {
     if (it) { Object.assign(it, data); delete it.sample; }
     msg = '已更新';
   } else {
-    items.unshift({ id: uid(), ...data, added: Date.now(), done: false, doneAt: 0 });
+    items.unshift({ id: uid(), ...data, added: Date.now(), done: false, doneAt: 0, rating: 0 });
     msg = `已加入《${title}》`;
     if (ui.view === 'done') { ui.view = 'todo'; saveUi(); }
   }
