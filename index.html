@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>待看清單</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fff6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="待看清單">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff6f1;--ink:#4a3a40;--soft:#7d6870;
+  --pink:#ef86aa;--pink-d:#c13f76;--pink-l:#fde3ec;--pink-m:#f6c2d3;
+  --pinkbg:#f8cfdc;--hill:#fbdde7;--line:#f3d3de;--yel:#ffd45e;
+  --round:"M PLUS Rounded 1c","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--round);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+img{max-width:100%}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.vh:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+/* 角色圖：img 資料夾不在時，改用內建的手繪小傢伙 */
+.svgart{display:none}
+.noart .svgart{display:block}
+.noart .art{display:none!important}
+
+/* 頁首 */
+.top{max-width:1240px;margin:auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px 0}
+.hello{display:flex;align-items:center;gap:8px;background:var(--pink-l);border-radius:14px;padding:10px 18px 10px 12px;font-weight:700;font-size:15px}
+.hello svg,.hello img{width:22px;height:auto;flex:none}
+.acts{display:flex;gap:12px}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font-weight:700;font-size:13px;color:var(--pink-d)}
+.act i{width:58px;height:58px;border-radius:50%;background:var(--pink);border:3px solid #fff;box-shadow:0 3px 0 var(--pink-m);display:grid;place-items:center;color:#fff;transition:transform .15s}
+.act:hover i{transform:translateY(-2px)}
+.act svg{width:26px;height:26px}
+
+/* 主視覺 */
+.hero{position:relative;text-align:center;padding:4px 16px 0;overflow:hidden}
+.spark svg{position:absolute;pointer-events:none}
+.logo{margin:4px 0 0;font-weight:800;font-size:clamp(52px,11vw,108px);line-height:1;color:var(--pink);letter-spacing:.01em}
+.logo span{display:inline-block}
+.logo span:nth-child(odd){transform:rotate(-5deg) translateY(3px)}
+.logo span:nth-child(even){transform:rotate(4deg) translateY(-3px)}
+.logo .gap{width:.28em}
+.stage{position:relative;z-index:1;width:min(620px,100%);margin:14px auto -46px}
+#mascots svg,#mascots img{width:100%;height:auto}
+#mascots img{display:block}
+#cover{display:block;margin:10px auto 58px;max-height:300px;max-width:100%;border-radius:28px;border:4px solid #fff;box-shadow:0 6px 0 var(--pink-m);object-fit:cover}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bob.d1{animation-delay:-.9s}.bob.d2{animation-delay:-1.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hill{margin:0 -25%;padding:58px 25% 22px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(var(--hill),var(--pinkbg))}
+.views{display:inline-flex;gap:2px;background:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 0 rgba(193,63,118,.18)}
+.view{min-height:46px;padding:0 20px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--pink-d)}
+.view span{margin-left:6px;font-size:14px}
+.view img{width:24px;height:auto;margin-right:6px;vertical-align:-5px}
+.view.on{background:var(--pink-d);color:#fff}
+
+/* 清單區 */
+.main{background:var(--pinkbg);padding:0 16px}
+.wrap{max-width:1240px;margin:auto}
+.bar{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border-radius:28px;padding:6px 10px 6px 6px;box-shadow:0 4px 0 rgba(193,63,118,.18)}
+.tabs{display:flex;gap:2px}
+.tab{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--pink-d)}
+.tab.on{background:var(--pink-d);color:#fff}
+.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--pink-m);margin-right:6px}
+.search:focus-within{border-color:var(--pink-d)}
+.search svg{width:20px;height:20px;flex:none;color:var(--pink-d)}
+.search input{width:100%;border:0;background:transparent;padding:10px 0;font-size:16px;outline:0}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:16px 0 6px}
+.chips{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.filters .chips{flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:999px;background:#fff;font-weight:700;font-size:15px;color:var(--ink)}
+.chip span{font-size:13px;color:var(--pink-d)}
+.chip.on{background:var(--pink-d);border-color:var(--pink-d);color:#fff}
+.chip.on span{color:#ffe0ec}
+.selects{display:flex;gap:8px}
+select{min-height:44px;border:2px solid #fff;border-radius:999px;background:#fff;padding:0 14px;font-size:16px;font-weight:700;color:var(--ink)}
+.sample{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0;padding:8px 8px 8px 16px;background:#fff3c4;border-radius:18px;font-size:15px}
+.sample button{margin-left:auto;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;font-weight:700;color:var(--pink-d)}
+.sec{padding-top:26px}
+.sk{margin:0;font-weight:800;font-size:15px;color:#8f2d57}
+.sh{margin:0 0 14px;font-weight:800;font-size:clamp(36px,6vw,54px);line-height:1.05;color:var(--pink-d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.card{position:relative;background:#fff;border-radius:22px;padding:10px 10px 14px;box-shadow:0 5px 0 rgba(193,63,118,.18);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.hit{cursor:pointer;border-radius:16px}
+.chk{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.chk i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.94);border:2.5px solid var(--pink-d);display:grid;place-items:center;color:transparent;transition:background .15s,color .15s}
+.chk svg{width:18px;height:18px}
+.chk:hover i{color:var(--pink-m)}
+.chk[aria-pressed=true] i{background:var(--pink-d);border-color:#fff;color:#fff}
+.da{margin:6px 2px 0;font-size:13px;font-weight:700;color:var(--pink-d)}
+.pst{position:relative;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:var(--pink-l)}
+.pst img{display:block;width:100%;height:100%;object-fit:cover}
+.ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:14px;text-align:center}
+.ph svg{width:30px;height:30px}
+.ph b{font-size:17px;line-height:1.3;color:var(--pink-d)}
+.tag{position:absolute;top:8px;left:8px;padding:2px 10px;border:2px solid #fff;border-radius:999px;background:var(--pink-d);color:#fff;font-weight:700;font-size:13px}
+.card h3{margin:10px 2px 0;font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.gs span{padding:1px 8px;border-radius:999px;background:var(--pink-l);color:#a8325f;font-size:13px;font-weight:700}
+.nt{margin:6px 2px 0;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{display:grid;justify-items:center;gap:10px;padding:40px 16px 20px;text-align:center;font-weight:700;font-size:17px}
+.empty svg{width:110px;height:auto}
+.empty img.pair{width:min(260px,80%);height:auto}
+.empty p{margin:0}
+.peekbox{display:flex;justify-content:center;overflow:hidden;margin:36px -16px 0}
+.peekbox img{display:block;height:clamp(76px,11vw,140px);width:auto;max-width:none}
+.peek{width:min(420px,90%);height:auto}
+
+/* 按鈕與表單 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--pink-d);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 #9c2f5d;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #9c2f5d}
+.btn.s{min-height:44px;padding:0 16px;font-size:15px}
+.btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--line);box-shadow:0 3px 0 var(--pink-m)}
+.btn.danger{color:#b3261e}
+dialog{border:0;padding:0;border-radius:26px;width:min(580px,calc(100% - 24px));max-width:none;max-height:min(90vh,860px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(74,58,64,.3)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(74,58,64,.4)}
+body:has(dialog[open]){overflow:hidden}
+.sheet{display:flex;flex-direction:column;flex:1;min-height:0}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 12px 22px;border-bottom:2px solid var(--line)}
+.dh h2{margin:0;font-size:21px;font-weight:800;color:var(--pink-d)}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:var(--pink-l);color:var(--pink-d);display:grid;place-items:center}
+.x svg{width:20px;height:20px}
+.db{flex:1;min-height:0;overflow:auto;padding:16px 22px 20px}
+.df{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px 16px;border-top:2px solid var(--line)}
+.df .sp{flex:1}
+.lab,legend{display:block;margin:16px 0 6px;padding:0;font-weight:800;font-size:15px}
+legend{margin:0 0 6px}
+.lab:first-child{margin-top:0}
+legend small{font-weight:500;color:var(--soft);font-size:13px}
+fieldset{border:0;margin:18px 0 0;padding:0}
+input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:14px;background:#fff;padding:11px 14px;font-size:16px}
+input[type=text]:focus,textarea:focus{outline:0;border-color:var(--pink-d)}
+textarea{resize:vertical}
+.trow{display:flex;gap:8px;flex-wrap:wrap}
+.trow input{flex:1 1 220px}
+.src{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;padding:3px}
+.src button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:700;font-size:14px;color:var(--soft)}
+.src button.on{background:var(--pink-l);color:var(--pink-d)}
+.hint{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.hint.err,.err{color:#b3261e;font-weight:700}
+.results{display:grid;gap:8px;margin-top:10px}
+.res{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px}
+.res img,.res .noimg{flex:none;width:48px;height:72px;border-radius:8px;object-fit:cover;background:var(--pink-l)}
+.res .noimg{display:grid;place-items:center;font-size:13px;color:var(--pink-d)}
+.res b{display:block;font-size:15px}
+.res small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--soft);line-height:1.45}
+.res.on{border-color:var(--pink-d);background:#fff5f8}
+.pbox{display:flex;gap:14px;align-items:flex-start;margin-top:14px}
+.pprev,.cprev{flex:none;width:96px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--pink-l);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--pink-d);padding:6px}
+.pprev img,.cprev img{width:100%;height:100%;object-fit:cover;display:block}
+.pprev:has(img),.cprev:has(img){padding:0}
+.cprev{width:150px;aspect-ratio:3/2}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pbtns .hint{flex-basis:100%;margin:0}
+.seg{position:relative;display:inline-flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px}
+.seg input,.fchips input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:42px;display:grid;place-items:center;padding:0 22px;border-radius:999px;font-weight:800;cursor:pointer}
+.seg input:checked+label{background:var(--pink-d);color:#fff}
+.seg input:focus-visible+label,.fchips input:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+.fchips label{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:2px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.fchips input:checked+label{background:var(--pink-d);border-color:var(--pink-d);color:#fff}
+.wl{margin:12px 0 0;font-size:14px}
+.wl a{color:var(--pink-d);font-weight:700}
+.db h3{margin:18px 0 4px;font-size:17px;color:var(--pink-d)}
+.db h3:first-child{margin-top:0}
+.cov{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.msg{margin:14px 0 0;font-weight:700;color:var(--pink-d);min-height:1.5em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;width:max-content;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(74,58,64,.3)}
+.toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:800}
+@media(max-width:600px){
+  .hello{font-size:14px;padding:8px 14px 8px 10px}
+  .act i{width:52px;height:52px}
+  .act svg{width:24px;height:24px}
+  .bar{border-radius:22px}
+  .tab{padding:0 14px;font-size:16px}
+  .filters .chips{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+  .filters .chips::-webkit-scrollbar{display:none}
+  .filters .chip{flex:none}
+  .selects{width:100%}
+  .selects select{flex:1}
+  dialog{width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92vh}
+  .db,.df{padding-left:16px;padding-right:16px}
+  .dh{padding-left:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="pstripe" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="18" fill="#4a3a40"/></pattern>
+    <clipPath id="c-bucket"><path d="M20 70H130L113 178Q112 186 104 186H46Q38 186 37 178Z"/></clipPath>
+    <clipPath id="c-clap"><rect x="18" y="62" width="114" height="104" rx="24"/></clipPath>
+    <clipPath id="c-top"><rect x="16" y="36" width="118" height="22" rx="6"/></clipPath>
+    <symbol id="i-spark" viewBox="-12 -12 24 24"><path d="M0-10C1.2-3 3-1.2 10 0C3 1.2 1.2 3 0 10C-1.2 3-3 1.2-10 0C-3-1.2-1.2-3 0-10Z" fill="#fde3ec" stroke="#ef86aa" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="-12 -12 24 24"><path d="M0-10 2.9-4 9.5-3.1 4.7 1.5 5.9 8.1 0 5-5.9 8.1-4.7 1.5-9.5-3.1-2.9-4Z" fill="#fff" stroke="#ef86aa" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+
+    <!-- 爆米花 -->
+    <symbol id="m-pop" viewBox="0 0 160 200">
+      <g stroke="#4a3a40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="58" cy="190" rx="13" ry="7" fill="#fff"/>
+        <ellipse cx="92" cy="190" rx="13" ry="7" fill="#fff"/>
+        <ellipse cx="22" cy="130" rx="9" ry="12" fill="#fff" transform="rotate(25 22 130)"/>
+        <line x1="133" y1="92" x2="143" y2="58"/>
+        <path d="M145 37 148 44.5 156 45.3 150 50.6 151.8 58.5 145 54.4 138.2 58.5 140 50.6 134 45.3 142 44.5Z" fill="#ffd45e" stroke-width="3"/>
+        <ellipse cx="131" cy="100" rx="9" ry="12" fill="#fff" transform="rotate(-30 131 100)"/>
+        <circle cx="52" cy="26" r="14" fill="#fffaf0" stroke-width="3.5"/>
+        <circle cx="100" cy="26" r="14" fill="#ffefb8" stroke-width="3.5"/>
+        <circle cx="76" cy="24" r="17" fill="#fffaf0" stroke-width="3.5"/>
+        <circle cx="58" cy="45" r="18" fill="#fffaf0" stroke-width="3.5"/>
+        <circle cx="94" cy="45" r="18" fill="#fffaf0" stroke-width="3.5"/>
+        <circle cx="32" cy="58" r="15" fill="#ffefb8" stroke-width="3.5"/>
+        <circle cx="118" cy="58" r="15" fill="#fffaf0" stroke-width="3.5"/>
+      </g>
+      <path d="M20 70H130L113 178Q112 186 104 186H46Q38 186 37 178Z" fill="#fff"/>
+      <g clip-path="url(#c-bucket)" fill="#f9bfd2">
+        <path d="M42 70H64L67.4 186H52.2Z"/><path d="M86 70H108L97.8 186H82.6Z"/>
+      </g>
+      <rect x="38" y="102" width="74" height="52" rx="24" fill="#fff"/>
+      <path d="M20 70H130L113 178Q112 186 104 186H46Q38 186 37 178Z" fill="none" stroke="#4a3a40" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="12" y="62" width="126" height="18" rx="9" fill="#f28db2" stroke="#4a3a40" stroke-width="4"/>
+      <ellipse cx="60" cy="120" rx="5" ry="6.5" fill="#4a3a40"/><ellipse cx="90" cy="120" rx="5" ry="6.5" fill="#4a3a40"/>
+      <circle cx="58.5" cy="117.5" r="1.8" fill="#fff"/><circle cx="88.5" cy="117.5" r="1.8" fill="#fff"/>
+      <ellipse cx="46" cy="134" rx="9" ry="5" fill="#f6a3bd"/><ellipse cx="104" cy="134" rx="9" ry="5" fill="#f6a3bd"/>
+      <path d="M68 132Q75 143 82 132Z" fill="#e9768f" stroke="#4a3a40" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- 場記板 -->
+    <symbol id="m-clap" viewBox="0 0 150 180">
+      <g stroke="#4a3a40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+        <ellipse cx="52" cy="170" rx="13" ry="7"/>
+        <ellipse cx="98" cy="170" rx="13" ry="7"/>
+        <ellipse cx="14" cy="98" rx="9" ry="12" transform="rotate(-30 14 98)"/>
+        <ellipse cx="138" cy="122" rx="9" ry="12" transform="rotate(25 138 122)"/>
+        <rect x="18" y="62" width="114" height="104" rx="24"/>
+      </g>
+      <g clip-path="url(#c-clap)">
+        <rect x="18" y="62" width="114" height="22" fill="url(#pstripe)"/>
+        <line x1="10" y1="84" x2="140" y2="84" stroke="#4a3a40" stroke-width="3.5"/>
+      </g>
+      <rect x="18" y="62" width="114" height="104" rx="24" fill="none" stroke="#4a3a40" stroke-width="4"/>
+      <g transform="rotate(-16 22 60)">
+        <rect x="16" y="36" width="118" height="22" rx="6" fill="#fff"/>
+        <rect x="16" y="36" width="118" height="22" fill="url(#pstripe)" clip-path="url(#c-top)"/>
+        <rect x="16" y="36" width="118" height="22" rx="6" fill="none" stroke="#4a3a40" stroke-width="4"/>
+      </g>
+      <circle cx="22" cy="60" r="5" fill="#4a3a40"/>
+      <ellipse cx="60" cy="118" rx="5" ry="6.5" fill="#4a3a40"/><ellipse cx="90" cy="118" rx="5" ry="6.5" fill="#4a3a40"/>
+      <circle cx="58.5" cy="115.5" r="1.8" fill="#fff"/><circle cx="88.5" cy="115.5" r="1.8" fill="#fff"/>
+      <ellipse cx="45" cy="132" rx="9" ry="5" fill="#f6a3bd"/><ellipse cx="105" cy="132" rx="9" ry="5" fill="#f6a3bd"/>
+      <path d="M67 130q4 6 8 0q4 6 8 0" fill="none" stroke="#4a3a40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- 電影票 -->
+    <symbol id="m-tix" viewBox="0 0 150 180">
+      <g stroke="#4a3a40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+        <ellipse cx="55" cy="170" rx="13" ry="7"/>
+        <ellipse cx="95" cy="170" rx="13" ry="7"/>
+        <ellipse cx="14" cy="120" rx="9" ry="12" transform="rotate(30 14 120)"/>
+        <ellipse cx="138" cy="84" rx="9" ry="12" transform="rotate(-35 138 84)"/>
+      </g>
+      <path d="M36 50H114Q130 50 130 66V111A11 11 0 0 0 130 133V148Q130 164 114 164H36Q20 164 20 148V133A11 11 0 0 0 20 111V66Q20 50 36 50Z" fill="#fff1c4" stroke="#4a3a40" stroke-width="4" stroke-linejoin="round"/>
+      <line x1="34" y1="140" x2="116" y2="140" stroke="#4a3a40" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+      <path d="M75 144 77.3 148.8 82.6 149.5 78.8 153.2 79.7 158.5 75 156 70.3 158.5 71.2 153.2 67.4 149.5 72.7 148.8Z" fill="#f28db2" stroke="#4a3a40" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="92" rx="5" ry="6.5" fill="#4a3a40"/><ellipse cx="90" cy="92" rx="5" ry="6.5" fill="#4a3a40"/>
+      <circle cx="58.5" cy="89.5" r="1.8" fill="#fff"/><circle cx="88.5" cy="89.5" r="1.8" fill="#fff"/>
+      <ellipse cx="45" cy="106" rx="9" ry="5" fill="#f6a3bd"/><ellipse cx="105" cy="106" rx="9" ry="5" fill="#f6a3bd"/>
+      <ellipse cx="75" cy="107" rx="5" ry="6" fill="#e9768f" stroke="#4a3a40" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="hello">
+    <img class="art" src="img/flag.png" alt="">
+    <svg class="svgart" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5" stroke="#4a3a40" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 4 19 8 6.5 12.5Z" fill="#ef86aa" stroke="#4a3a40" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    你好！今天想看什麼？
+  </div>
+  <nav class="acts" aria-label="功能">
+    <button type="button" class="act" id="b-add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></i>新增</button>
+    <button type="button" class="act" id="b-set"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></i>設定</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="spark" id="spark" aria-hidden="true"></div>
+  <h1 class="logo" aria-label="Watch List 待看清單"><span>W</span><span>a</span><span>t</span><span>c</span><span>h</span><span class="gap"></span><span>L</span><span>i</span><span>s</span><span>t</span></h1>
+  <div class="stage">
+    <div id="mascots" aria-hidden="true">
+      <img class="art bob" id="hero-art" src="img/hero-todo.png" alt="" width="1100" height="478">
+      <svg class="svgart" viewBox="0 0 520 236">
+        <use href="#m-clap" class="bob d1" x="18" y="40" width="160" height="192"/>
+        <use href="#m-pop" class="bob" x="176" y="0" width="176" height="220"/>
+        <use href="#m-tix" class="bob d2" x="346" y="40" width="160" height="192"/>
+      </svg>
+    </div>
+    <img id="cover" alt="封面圖" hidden>
+  </div>
+  <div class="hill">
+    <div class="views" role="tablist" aria-label="清單">
+      <button type="button" class="view" role="tab" data-view="todo">待看清單<span id="n-todo">0</span></button>
+      <button type="button" class="view" role="tab" data-view="done"><img class="art" src="img/heart.png" alt="">完成清單<span id="n-done">0</span></button>
+    </div>
+  </div>
+</section>
+
+<div class="main">
+  <div class="wrap">
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="種類">
+        <button type="button" class="tab" role="tab" data-tab="all">全部</button>
+        <button type="button" class="tab" role="tab" data-tab="movie">電影</button>
+        <button type="button" class="tab" role="tab" data-tab="series">影集</button>
+      </div>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="搜尋片名、類型、備註" aria-label="搜尋清單"></label>
+    </div>
+    <div class="filters">
+      <div class="chips" id="regions" aria-label="地區"></div>
+      <div class="selects">
+        <select id="genre" aria-label="類型"></select>
+        <select id="sort" aria-label="排序">
+          <option value="new">最新加入</option>
+          <option value="old">最早加入</option>
+          <option value="name">依片名</option>
+        </select>
+      </div>
+    </div>
+    <div class="sample" id="sample" hidden>
+      <span>這些是範例，加入你的第一部之後會自動消失。</span>
+      <button type="button" id="b-clear">現在清掉</button>
+    </div>
+    <div id="list"></div>
+    <div class="peekbox" aria-hidden="true">
+      <img class="art" src="img/peek.png" alt="" width="2000" height="208" loading="lazy">
+      <svg class="peek svgart" viewBox="0 0 420 96">
+        <use href="#m-clap" x="40" y="14" width="120" height="144"/>
+        <use href="#m-pop" x="150" y="0" width="128" height="160"/>
+        <use href="#m-tix" x="268" y="22" width="120" height="144"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form id="form" class="sheet" novalidate>
+    <header class="dh">
+      <h2 id="dlg-h">新增一部</h2>
+      <button type="button" class="x" id="b-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="db">
+      <label class="lab" for="f-title">片名</label>
+      <div class="trow">
+        <input type="text" id="f-title" autocomplete="off" enterkeyhint="search" placeholder="例如：寄生上流">
+        <div class="src" role="group" aria-label="搜尋來源">
+          <button type="button" data-src="zh" class="on">中文維基</button>
+          <button type="button" data-src="en">英文維基</button>
+        </div>
+      </div>
+      <p class="hint" id="f-status" role="status">輸入片名，會自動到維基百科找海報和分類。</p>
+      <div class="results" id="results"></div>
+
+      <div class="pbox">
+        <div class="pprev" id="pprev"></div>
+        <div class="pbtns">
+          <input type="file" id="f-file" accept="image/*" class="vh">
+          <label class="btn s ghost" for="f-file">上傳海報</label>
+          <button type="button" class="btn s ghost" id="b-nopost">移除海報</button>
+          <p class="hint">找不到海報時，也可以直接貼上圖片。</p>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>種類</legend>
+        <div class="seg">
+          <input type="radio" name="kind" id="k-movie" value="movie"><label for="k-movie">電影</label>
+          <input type="radio" name="kind" id="k-series" value="series"><label for="k-series">影集</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>地區</legend>
+        <div class="chips fchips" id="f-regions"></div>
+      </fieldset>
+      <fieldset>
+        <legend>類型 <small>可複選</small></legend>
+        <div class="chips fchips" id="f-genres"></div>
+      </fieldset>
+
+      <label class="lab" for="f-note">備註</label>
+      <textarea id="f-note" rows="2" placeholder="誰推薦的、想跟誰一起看…"></textarea>
+      <p class="wl" id="f-wiki"></p>
+    </div>
+    <footer class="df">
+      <button type="button" class="btn s ghost danger" id="b-del">刪除</button>
+      <span class="sp"><span class="err" id="f-err" role="alert"></span></span>
+      <button type="button" class="btn s ghost" id="b-cancel">取消</button>
+      <button type="submit" class="btn s" id="b-save">儲存</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="dset" aria-labelledby="dset-h">
+  <div class="sheet">
+    <header class="dh">
+      <h2 id="dset-h">設定</h2>
+      <button type="button" class="x" id="s-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="db">
+      <h3>封面圖</h3>
+      <p class="hint">換成你喜歡的圖片，會取代最上面的角色圖。圖片只存在這個瀏覽器裡。</p>
+      <div class="cov">
+        <div class="cprev" id="cprev"></div>
+        <div class="pbtns">
+          <input type="file" id="f-cover" accept="image/*" class="vh">
+          <label class="btn s" for="f-cover">換一張</label>
+          <button type="button" class="btn s ghost" id="b-cover-reset">恢復預設</button>
+        </div>
+      </div>
+      <h3>備份</h3>
+      <p class="hint">清單只存在這個瀏覽器。換手機、換瀏覽器或清除瀏覽資料之前，先下載備份檔，到新的地方再匯入。</p>
+      <div class="pbtns" style="margin-top:10px">
+        <button type="button" class="btn s" id="b-export">下載備份檔</button>
+        <input type="file" id="f-import" accept="application/json,.json" class="vh">
+        <label class="btn s ghost" for="f-import">匯入備份檔</label>
+      </div>
+      <p class="msg" id="s-msg" role="status"></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'wl-items-v1', UIK = 'wl-ui-v1', COVK = 'wl-cover-v1';
+
+const REG = {
+  movie: [['west','歐美'],['jp','日本'],['kr','韓國'],['tw','台灣'],['other','其他']],
+  series: [['cn','陸劇'],['kr','韓劇'],['jp','日劇'],['tw','台劇'],['west','歐美劇'],['other','其他']],
+  all: [['west','歐美'],['jp','日本'],['kr','韓國'],['tw','台灣'],['cn','中國'],['other','其他']]
+};
+const CODES = ['west','jp','kr','tw','cn','other'];
+const GENRES = ['劇情','愛情','喜劇','動作','懸疑','犯罪','驚悚','恐怖','科幻','奇幻','動畫','古裝','家庭','音樂','戰爭','紀錄片'];
+const KIND = { movie: '電影', series: '影集' };
+
+const REGION_ZH = [
+  ['kr', /韓國|韩国|南韓|韓劇/],
+  ['jp', /日本|日劇/],
+  ['tw', /臺灣|台灣|台湾|臺劇|台劇/],
+  ['cn', /中國|中国|大陸|大陆|陸劇/],
+  ['west', /美國|美国|英國|英国|美英|英美|法國|法国|德國|德国|義大利|意大利|西班牙|加拿大|澳洲|澳大利亞|歐洲|好萊塢|荷蘭|瑞典|丹麥|挪威|愛爾蘭|紐西蘭|墨西哥|巴西/],
+  ['other', /香港|港產|泰國|泰国|印度|新加坡|馬來西亞|菲律賓|越南|印尼/]
+];
+const REGION_EN = [
+  ['kr', /Korean/],
+  ['jp', /Japanese/],
+  ['tw', /Taiwanese/],
+  ['cn', /Chinese/],
+  ['west', /American|British|English|French|German|Italian|Spanish|Canadian|Australian|Irish|Danish|Swedish|Norwegian|Dutch|European|Mexican|New Zealand/],
+  ['other', /Hong Kong|Thai|Indian|Filipino|Indonesian|Vietnamese|Malaysian|Singaporean/]
+];
+const GENRES_ZH = [
+  ['劇情',/劇情|剧情/],['愛情',/愛情|爱情|浪漫|戀愛|恋爱|純愛/],['喜劇',/喜劇|喜剧|幽默|搞笑/],['動作',/動作|动作/],
+  ['懸疑',/懸疑|悬疑|推理/],['犯罪',/犯罪|黑幫|警匪/],['驚悚',/驚悚|惊悚/],['恐怖',/恐怖/],['科幻',/科幻/],
+  ['奇幻',/奇幻|魔幻|超自然|穿越/],['動畫',/動畫|动画|卡通/],['古裝',/古裝|古装|歷史|历史|武俠|武侠|宮廷/],
+  ['家庭',/家庭|親情/],['音樂',/音樂|音乐|歌舞/],['戰爭',/戰爭|战争/],['紀錄片',/紀錄片|纪录片|紀實/]
+];
+const GENRES_EN = [
+  ['劇情',/\bdrama\b/i],['愛情',/romance|romantic/i],['喜劇',/comedy|comedic|sitcom|satirical/i],['動作',/\baction\b/i],
+  ['懸疑',/mystery/i],['犯罪',/crime/i],['驚悚',/thriller/i],['恐怖',/horror/i],['科幻',/science fiction|sci-fi/i],
+  ['奇幻',/fantasy|supernatural/i],['動畫',/animated|animation|anime/i],['古裝',/historical|period drama/i],
+  ['家庭',/family/i],['音樂',/musical/i],['戰爭',/\bwar\b/i],['紀錄片',/documentary/i]
+];
+
+const W = 'https://upload.wikimedia.org/wikipedia/zh/';
+const Z = 'https://zh.wikipedia.org/zh-tw/';
+const SAMPLES = [
+  ['寄生上流','movie','kr',['喜劇','驚悚'],'0/00/Parasite_%282019_film%29.jpg','寄生上流','朋友說一定要看'],
+  ['你的名字。','movie','jp',['動畫','愛情','奇幻'],'4/4e/Your_name_poster.jpg','你的名字。','',1],
+  ['那些年，我們一起追的女孩','movie','tw',['愛情'],'6/6a/You_Are_the_Apple_of_My_Eye.jpg','那些年，我們一起追的女孩',''],
+  ['奧本海默','movie','west',['劇情','驚悚'],'7/7a/Oppenheimer_%28film%29_poster.jpg','奧本海默_(電影)',''],
+  ['黑暗榮耀','series','kr',['驚悚','犯罪'],'9/97/The_Glory_%28TV_series%29.jpg','黑暗荣耀','週末一口氣追完'],
+  ['想見你','series','tw',['愛情','奇幻'],'7/77/Someday_or_One_Day.png','想見你_(電視劇)','',1],
+  ['繁花','series','cn',['劇情'],'7/71/Blossoms_Shanghai.jpeg','繁花_(電視劇)',''],
+  ['大熊餐廳','series','west',['喜劇','劇情'],'e/ea/The_Bear_Poster_2022.png','大熊餐廳',''],
+  ['法醫女王','series','jp',['懸疑'],'6/60/UNNATURAL_poster.png','法醫女王','']
+].map(([title, kind, region, genres, p, w, note, done], i) => ({
+  id: 'sample' + i, title, kind, region, genres, poster: W + p, wiki: Z + encodeURIComponent(w),
+  note, added: 1700000000000 - i * 1000, done: !!done, doneAt: done ? Date.now() - i * 86400000 : 0, sample: true
+}));
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeImg = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^data:image\//.test(u)) ? u : '';
+const safeLink = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const regLabel = (kind, code) => (REG[kind].find(r => r[0] === code) || [0, '其他'])[1];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDate = ts => { const d = new Date(ts); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+
+function norm(x) {
+  if (!x || typeof x !== 'object' || !String(x.title || '').trim()) return null;
+  const kind = x.kind === 'series' ? 'series' : 'movie';
+  let region = CODES.includes(x.region) ? x.region : 'other';
+  if (kind === 'movie' && region === 'cn') region = 'other';
+  const it = {
+    id: String(x.id || uid()), title: String(x.title).trim().slice(0, 200), kind, region,
+    genres: Array.isArray(x.genres) ? x.genres.filter(g => GENRES.includes(g)) : [],
+    poster: safeImg(x.poster), wiki: safeLink(x.wiki), note: String(x.note || '').slice(0, 500),
+    added: Number(x.added) || Date.now(), done: !!x.done, doneAt: 0
+  };
+  if (it.done) it.doneAt = Number(x.doneAt) || it.added;
+  if (x.sample) it.sample = true;
+  return it;
+}
+
+let items = null;
+try { const raw = localStorage.getItem(KEY); if (raw) items = (JSON.parse(raw).items || []).map(norm).filter(Boolean); } catch (e) { items = null; }
+if (!Array.isArray(items)) items = SAMPLES.map(x => ({ ...x, genres: [...x.genres] }));
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, items })); return true; }
+  catch (e) { toast('存不下了，可能是上傳的海報圖太多'); return false; }
+}
+
+const ui = { view: 'todo', tab: 'all', region: 'all', genre: '', sort: 'new', q: '' };
+try { const u = JSON.parse(localStorage.getItem(UIK) || '{}'); for (const k of ['tab', 'region', 'genre', 'sort']) if (typeof u[k] === 'string') ui[k] = u[k]; } catch (e) {}
+if (!REG[ui.tab]) ui.tab = 'all';
+const saveUi = () => { try { localStorage.setItem(UIK, JSON.stringify({ tab: ui.tab, region: ui.region, genre: ui.genre, sort: ui.sort })); } catch (e) {} };
+const inView = it => (ui.view === 'done') === !!it.done;
+
+/* 角色圖：找不到 img 資料夾就換回內建圖 */
+{
+  const probe = new Image();
+  probe.onerror = () => document.documentElement.classList.add('noart');
+  probe.src = 'img/hero-todo.png';
+  new Image().src = 'img/hero-done.png';
+}
+
+/* 裝飾星星 */
+const SP = [[5,10,26,'s'],[14,40,18,'t'],[88,8,24,'t'],[93,40,18,'s'],[20,64,14,'s'],[79,62,16,'t'],[63,4,14,'s'],[33,6,12,'t'],[72,30,12,'s'],[27,34,10,'s'],[50,48,10,'t']];
+$('#spark').innerHTML = SP.map(([x, y, s, t]) => `<svg style="left:${x}%;top:${y}%;width:${s}px;height:${s}px"><use href="#${t === 's' ? 'i-spark' : 'i-star'}" width="100%" height="100%"/></svg>`).join('');
+
+/* 類型下拉 */
+$('#genre').innerHTML = '<option value="">全部類型</option>' + GENRES.map(g => `<option value="${g}">${g}</option>`).join('');
+$('#f-genres').innerHTML = GENRES.map((g, i) => `<input type="checkbox" id="g-${i}" value="${g}"><label for="g-${i}">${g}</label>`).join('');
+
+/* ---------- 畫面 ---------- */
+function visible(kind) {
+  const q = ui.q.trim().toLowerCase();
+  let r = items.filter(it => it.kind === kind && inView(it));
+  if (ui.region !== 'all') r = r.filter(it => it.region === ui.region);
+  if (ui.genre) r = r.filter(it => it.genres.includes(ui.genre));
+  if (q) r = r.filter(it => [it.title, it.note, it.genres.join(' '), regLabel(it.kind, it.region)].join(' ').toLowerCase().includes(q));
+  const s = ui.sort, t = it => ui.view === 'done' ? it.doneAt : it.added;
+  r.sort(s === 'old' ? (a, b) => t(a) - t(b) : s === 'name' ? (a, b) => a.title.localeCompare(b.title, 'zh-Hant-TW') : (a, b) => t(b) - t(a));
+  return r;
+}
+
+const sparkMini = '<svg aria-hidden="true"><use href="#i-spark" width="100%" height="100%"/></svg>';
+const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function card(it) {
+  const p = safeImg(it.poster);
+  const g = it.genres.map(x => `<span>${esc(x)}</span>`).join('');
+  return `<article class="card" data-id="${esc(it.id)}">
+    <button type="button" class="chk" aria-pressed="${it.done}" aria-label="${it.done ? '移回待看清單' : '看完了，移到完成清單'}：${esc(it.title)}"><i>${tick}</i></button>
+    <div class="hit" role="button" tabindex="0" aria-label="${esc(it.title)}，點一下編輯">
+      <div class="pst">${p ? `<img src="${esc(p)}" alt="" loading="lazy" data-poster>` : ''}<div class="ph"${p ? ' hidden' : ''}>${sparkMini}<b>${esc(it.title)}</b></div><span class="tag">${esc(regLabel(it.kind, it.region))}</span></div>
+      <h3>${esc(it.title)}</h3>${g ? `<div class="gs">${g}</div>` : ''}${it.done ? `<p class="da">看完於 ${fmtDate(it.doneAt)}</p>` : ''}${it.note ? `<p class="nt">${esc(it.note)}</p>` : ''}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const nd = items.filter(i => i.done).length;
+  $('#n-todo').textContent = items.length - nd; $('#n-done').textContent = nd;
+  $$('.view').forEach(b => { const on = b.dataset.view === ui.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $$('.tab').forEach(b => { const on = b.dataset.tab === ui.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const so = $('#sort').options, dv = ui.view === 'done';
+  const hero = $('#hero-art'), hsrc = dv ? 'img/hero-done.png' : 'img/hero-todo.png';
+  if (hero.getAttribute('src') !== hsrc) { hero.setAttribute('src', hsrc); hero.width = dv ? 880 : 1100; hero.height = dv ? 335 : 478; }
+  so[0].text = dv ? '最近看完' : '最新加入'; so[1].text = dv ? '最早看完' : '最早加入';
+  $('#genre').value = ui.genre; $('#sort').value = ui.sort;
+  $('#sample').hidden = !items.some(i => i.sample);
+
+  const list = REG[ui.tab];
+  if (ui.region !== 'all' && !list.some(r => r[0] === ui.region)) ui.region = 'all';
+  const base = items.filter(it => inView(it) && (ui.tab === 'all' || it.kind === ui.tab));
+  const chips = [['all', '全部', base.length], ...list.map(([c, l]) => [c, l, base.filter(it => it.region === c).length])];
+  $('#regions').innerHTML = chips.map(([c, l, n]) => `<button type="button" class="chip${ui.region === c ? ' on' : ''}" data-r="${c}" aria-pressed="${ui.region === c}">${l}<span>${n}</span></button>`).join('');
+  renderList();
+}
+
+function renderList() {
+  const kinds = ui.tab === 'all' ? ['movie', 'series'] : [ui.tab];
+  const secs = kinds.map(k => ({ k, r: visible(k) })).filter(x => x.r.length);
+  if (!secs.length) {
+    const here = items.filter(it => inView(it) && (ui.tab === 'all' || it.kind === ui.tab)).length;
+    const add = '<button type="button" class="btn" data-act="add">新增一部</button>';
+    let msg, btn;
+    if (here) { msg = '找不到符合的片，換個條件試試。'; btn = '<button type="button" class="btn ghost" data-act="reset">清除篩選</button>'; }
+    else if (ui.view === 'done') { msg = '還沒有看完的片。看完一部，就回來在海報右上角打勾！'; btn = ''; }
+    else if (!items.length) { msg = '清單還是空的，加第一部吧！'; btn = add; }
+    else { msg = '這裡沒有待看的片了，要再加幾部嗎？'; btn = add; }
+    const pic = ui.view === 'done' ? '<img class="art pair" src="img/pair.png" alt=""><svg class="svgart" viewBox="0 0 160 200" aria-hidden="true"><use href="#m-pop"/></svg>' : '';
+    $('#list').innerHTML = `<div class="empty">${pic}<p>${msg}</p>${btn}</div>`;
+    return;
+  }
+  $('#list').innerHTML = secs.map(x => `<section class="sec"><p class="sk">${KIND[x.k]} · ${x.r.length} 部</p><h2 class="sh">${x.k === 'movie' ? 'MOVIES' : 'SERIES'}</h2><div class="grid">${x.r.map(card).join('')}</div></section>`).join('');
+}
+
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.hasAttribute('data-poster')) { t.hidden = true; if (t.nextElementSibling) t.nextElementSibling.hidden = false; }
+}, true);
+
+/* ---------- 篩選事件 ---------- */
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; ui.tab = b.dataset.tab; ui.region = 'all'; saveUi(); render(); });
+$('#regions').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; ui.region = b.dataset.r; saveUi(); render(); });
+$('#genre').addEventListener('change', e => { ui.genre = e.target.value; saveUi(); renderList(); });
+$('#sort').addEventListener('change', e => { ui.sort = e.target.value; saveUi(); renderList(); });
+$('#q').addEventListener('input', e => { ui.q = e.target.value; renderList(); });
+$('.views').addEventListener('click', e => { const b = e.target.closest('.view'); if (!b) return; ui.view = b.dataset.view; ui.region = 'all'; saveUi(); render(); });
+$('#list').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { if (a.dataset.act === 'add') openNew(); else { ui.region = 'all'; ui.genre = ''; ui.q = ''; $('#q').value = ''; saveUi(); render(); } return; }
+  const k = e.target.closest('.chk'); if (k) { toggleDone(k.closest('.card').dataset.id); return; }
+  const h = e.target.closest('.hit'); if (h) openEdit(h.closest('.card').dataset.id);
+});
+$('#list').addEventListener('keydown', e => {
+  const h = e.target.closest('.hit');
+  if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEdit(h.closest('.card').dataset.id); }
+});
+function toggleDone(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  const prev = { done: it.done, doneAt: it.doneAt };
+  it.done = !it.done; it.doneAt = it.done ? Date.now() : 0;
+  save(); render();
+  toast(it.done ? `《${it.title}》移到完成清單` : `《${it.title}》移回待看清單`, '復原', () => { Object.assign(it, prev); save(); render(); });
+}
+$('#b-clear').addEventListener('click', () => { items = items.filter(x => !x.sample); save(); render(); toast('範例清掉了'); });
+
+/* ---------- 新增／編輯 ---------- */
+const dlg = $('#dlg');
+const HINT = '輸入片名，會自動到維基百科找海報和分類。';
+let editId = null, draft = { poster: '', wiki: '' }, results = [], src = 'zh', seq = 0, ctrl = null, tmr = 0;
+
+const status = (t, err) => { const el = $('#f-status'); el.textContent = t; el.classList.toggle('err', !!err); };
+const curKind = () => $('#k-series').checked ? 'series' : 'movie';
+const curRegion = () => (document.querySelector('input[name=region]:checked') || {}).value || '';
+function renderFRegions(sel) {
+  $('#f-regions').innerHTML = REG[curKind()].map(([c, l]) => `<input type="radio" name="region" id="r-${c}" value="${c}"${c === sel ? ' checked' : ''}><label for="r-${c}">${l}</label>`).join('');
+}
+const setGenres = list => $$('#f-genres input').forEach(x => { x.checked = list.includes(x.value); });
+function renderPoster() {
+  const p = safeImg(draft.poster);
+  $('#pprev').innerHTML = p ? `<img src="${esc(p)}" alt="海報預覽">` : '還沒有海報';
+  $('#b-nopost').hidden = !p;
+}
+function renderWiki() {
+  const l = safeLink(draft.wiki);
+  $('#f-wiki').innerHTML = l ? `<a href="${esc(l)}" target="_blank" rel="noopener">在維基百科打開這部 ↗</a>` : '';
+}
+
+function fill(it) {
+  $('#f-title').value = it.title || '';
+  $('#f-note').value = it.note || '';
+  draft = { poster: it.poster || '', wiki: it.wiki || '' };
+  $('#k-' + (it.kind === 'series' ? 'series' : 'movie')).checked = true;
+  renderFRegions(it.region || '');
+  setGenres(it.genres || []);
+  results = []; $('#results').innerHTML = '';
+  status(HINT); $('#f-err').textContent = '';
+  renderPoster(); renderWiki();
+  dlg.querySelector('.db').scrollTop = 0;
+}
+function openNew() {
+  editId = null;
+  const kind = ui.tab === 'series' ? 'series' : 'movie';
+  fill({ title: '', kind, region: ui.region !== 'all' ? ui.region : '', genres: [], note: '' });
+  $('#dlg-h').textContent = '新增一部'; $('#b-del').hidden = true;
+  dlg.showModal();
+  setTimeout(() => $('#f-title').focus(), 60);
+}
+function openEdit(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  editId = id; fill(it);
+  $('#dlg-h').textContent = it.sample ? '編輯範例' : '編輯'; $('#b-del').hidden = false;
+  dlg.showModal();
+}
+function closeDlg() { clearTimeout(tmr); if (ctrl) ctrl.abort(); dlg.close(); }
+
+$('#b-add').addEventListener('click', openNew);
+$('#b-x').addEventListener('click', closeDlg);
+$('#b-cancel').addEventListener('click', closeDlg);
+dlg.addEventListener('close', () => { clearTimeout(tmr); if (ctrl) ctrl.abort(); });
+
+$('#form').addEventListener('change', e => { if (e.target.name === 'kind') renderFRegions(curRegion()); });
+$('.src').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  src = b.dataset.src;
+  $$('.src button').forEach(x => x.classList.toggle('on', x === b));
+  const q = $('#f-title').value.trim(); if (q) search(q);
+});
+$('#f-title').addEventListener('input', () => {
+  clearTimeout(tmr);
+  const q = $('#f-title').value.trim();
+  if (!q) { results = []; $('#results').innerHTML = ''; status(HINT); return; }
+  tmr = setTimeout(() => search(q), 500);
+});
+$('#f-title').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); clearTimeout(tmr); const q = e.target.value.trim(); if (q) search(q); }
+});
+
+async function search(q) {
+  const my = ++seq; if (ctrl) ctrl.abort(); ctrl = new AbortController();
+  const host = src === 'en' ? 'en' : 'zh';
+  status('搜尋維基百科中…');
+  const p = new URLSearchParams({
+    action: 'query', format: 'json', formatversion: '2', origin: '*',
+    generator: 'search', gsrsearch: q, gsrlimit: '8', gsrnamespace: '0',
+    prop: 'pageimages|extracts|info', inprop: 'url', piprop: 'thumbnail', pithumbsize: '400', pilicense: 'any',
+    exintro: '1', explaintext: '1', exchars: '240', exlimit: 'max'
+  });
+  if (host === 'zh') p.set('variant', 'zh-tw');
+  try {
+    const r = await fetch(`https://${host}.wikipedia.org/w/api.php?${p}`, { signal: ctrl.signal });
+    const d = await r.json();
+    if (my !== seq) return;
+    const pages = (d.query && d.query.pages) || [];
+    results = pages.map(pg => parsePage(pg, host))
+      .filter(r => !/可以指|可能是指|可以是指|may refer to|may also refer to/i.test(r.ex.slice(0, 80)))
+      .sort((a, b) => a.score - b.score).slice(0, 6);
+    renderResults();
+    status(results.length ? '點一下正確的那一部，會自動帶入海報和分類。' : (host === 'zh' ? '找不到。換個名字、改搜英文維基，或直接手動填寫。' : '找不到。換個名字試試，或直接手動填寫。'));
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    if (my === seq) status('連不上維基百科，可以先手動填寫。', true);
+  }
+}
+
+function parsePage(pg, host) {
+  const ex = String(pg.extract || '').replace(/\s+/g, ' ').trim();
+  let name = '';
+  if (host === 'zh') { const m = ex.match(/^《([^》]{1,60})》/); if (m) name = m[1]; }
+  if (!name) name = String(pg.title || '').replace(/\s*[（(][^()（）]*[)）]$/, '');
+  const guess = host === 'zh' ? guessZh(ex) : guessEn(ex);
+  let url = safeLink(pg.fullurl) || `https://${host}.wikipedia.org/wiki/${encodeURIComponent(pg.title || '')}`;
+  if (host === 'zh') url = url.replace('/wiki/', '/zh-tw/');
+  const thumb = safeImg(pg.thumbnail && pg.thumbnail.source);
+  return { name, ex, thumb, url, guess, score: (pg.index || 99) - (guess.hit ? 20 : 0) - (thumb ? 1 : 0) };
+}
+
+function findRegion(t, list) {
+  let best = '', bi = 1e9;
+  for (const [c, r] of list) { const m = r.exec(t); if (m && m.index < bi) { bi = m.index; best = c; } }
+  return best;
+}
+function guessZh(ex) {
+  const sent = ex.split('。')[0];
+  const masked = sent.replace(/喜劇|劇情/g, s => s[0] === '喜' ? '喜Ｘ' : 'Ｘ情');
+  const start = Math.max(0, masked.indexOf('》'));
+  const re = /是(?:一部|一套|一齣|一系列|部)?(.{0,60}?)(電視連續劇|電視劇|網路劇|網絡劇|迷你劇|連續劇|劇集|影集|電視節目|電視動畫|動畫電影|電影|影片|動畫片|片|劇)/;
+  const mm = re.exec(masked.slice(start));
+  let kind = '', seg = sent;
+  if (mm) {
+    kind = /電影|影片|片/.test(mm[2]) ? 'movie' : 'series';
+    const s0 = start + mm.index; seg = sent.slice(s0, s0 + mm[0].length);
+  } else {
+    kind = /劇集|影集|電視劇|連續劇|網路劇|電視動畫/.test(sent) ? 'series' : /電影|影片|片/.test(sent) ? 'movie' : '';
+  }
+  const person = /演員|歌手|導演|編劇|模特|主持人|作家|藝人|偶像|樂團|運動員/.test(seg);
+  return {
+    kind, region: findRegion(seg, REGION_ZH) || findRegion(sent, REGION_ZH),
+    genres: GENRES_ZH.filter(([, r]) => r.test(seg)).map(([g]) => g),
+    hit: !!kind && !person
+  };
+}
+function guessEn(ex) {
+  const sent = ex.split(/\.\s/)[0];
+  const kind = /television|TV series|miniseries|web series|sitcom|anime series|drama series|soap opera/i.test(sent) ? 'series' : /\bfilm\b|\bmovie\b/i.test(sent) ? 'movie' : '';
+  const person = /\b(actor|actress|singer|director|writer|rapper|model|politician|footballer|born)\b/i.test(sent);
+  return {
+    kind, region: findRegion(sent, REGION_EN),
+    genres: GENRES_EN.filter(([, r]) => r.test(sent)).map(([g]) => g),
+    hit: !!kind && !person
+  };
+}
+
+function renderResults() {
+  $('#results').innerHTML = results.map((r, i) => `<button type="button" class="res" data-i="${i}">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : '<span class="noimg">沒有圖</span>'}<span><b>${esc(r.name)}</b><small>${esc(r.ex.slice(0, 80))}</small></span></button>`).join('');
+}
+$('#results').addEventListener('click', e => {
+  const b = e.target.closest('.res'); if (!b) return;
+  const i = +b.dataset.i, r = results[i]; if (!r) return;
+  $('#f-title').value = r.name;
+  draft.poster = r.thumb || draft.poster;
+  draft.wiki = r.url;
+  const g = r.guess, before = curRegion();
+  if (g.kind) $('#k-' + g.kind).checked = true;
+  let reg = g.region; if (curKind() === 'movie' && reg === 'cn') reg = 'other';
+  renderFRegions(reg || before);
+  if (g.genres.length) setGenres(g.genres);
+  renderPoster(); renderWiki();
+  $$('#results .res').forEach((x, j) => x.classList.toggle('on', j === i));
+  status(`已帶入《${r.name}》。分類不對的話，直接在下面改。`);
+  $('#f-err').textContent = '';
+});
+
+async function shrink(file, max) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+$('#f-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { draft.poster = await shrink(f, 480); renderPoster(); status('海報換好了。'); } catch (err) { status('這張圖讀不出來，換一張試試。', true); }
+});
+dlg.addEventListener('paste', async e => {
+  const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => x.type.startsWith('image/'));
+  if (!f) return;
+  e.preventDefault();
+  try { draft.poster = await shrink(f, 480); renderPoster(); status('已貼上海報。'); } catch (err) { status('這張圖讀不出來，換一張試試。', true); }
+});
+$('#b-nopost').addEventListener('click', () => { draft.poster = ''; renderPoster(); });
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#f-title').value.trim(), region = curRegion();
+  if (!title) { $('#f-err').textContent = '請先填片名'; $('#f-title').focus(); return; }
+  if (!region) { $('#f-err').textContent = '請選一個地區'; $('#f-regions').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const data = {
+    title, kind: curKind(), region,
+    genres: $$('#f-genres input:checked').map(x => x.value),
+    poster: safeImg(draft.poster), wiki: safeLink(draft.wiki), note: $('#f-note').value.trim()
+  };
+  const hadSamples = items.some(x => x.sample);
+  let msg;
+  if (editId) {
+    const it = items.find(x => x.id === editId);
+    if (it) { Object.assign(it, data); delete it.sample; }
+    msg = '已更新';
+  } else {
+    items.unshift({ id: uid(), ...data, added: Date.now(), done: false, doneAt: 0 });
+    msg = `已加入《${title}》`;
+    if (ui.view === 'done') { ui.view = 'todo'; saveUi(); }
+  }
+  if (hadSamples) { items = items.filter(x => !x.sample); msg += '，範例已清掉'; }
+  if (!save()) return;
+  closeDlg(); render(); toast(msg);
+});
+
+$('#b-del').addEventListener('click', () => {
+  const i = items.findIndex(x => x.id === editId); if (i < 0) return;
+  const [it] = items.splice(i, 1);
+  save(); closeDlg(); render();
+  toast(`已移除《${it.title}》`, '復原', () => { items.splice(Math.min(i, items.length), 0, it); save(); render(); });
+});
+
+/* ---------- 設定 ---------- */
+const dset = $('#dset');
+function getCover() { try { const c = localStorage.getItem(COVK) || ''; return /^data:image\//.test(c) ? c : ''; } catch (e) { return ''; } }
+function applyCover() {
+  const c = getCover(), img = $('#cover');
+  if (c) { img.src = c; img.hidden = false; $('#mascots').hidden = true; }
+  else { img.hidden = true; img.removeAttribute('src'); $('#mascots').hidden = false; }
+  $('#cprev').innerHTML = c ? `<img src="${esc(c)}" alt="目前的封面">` : '目前用預設的角色圖';
+  $('#b-cover-reset').hidden = !c;
+}
+$('#b-set').addEventListener('click', () => { $('#s-msg').textContent = ''; applyCover(); dset.showModal(); });
+$('#s-x').addEventListener('click', () => dset.close());
+dset.addEventListener('click', e => { if (e.target === dset) dset.close(); });
+$('#f-cover').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = await shrink(f, 1400);
+    try { localStorage.setItem(COVK, d); } catch (err) { $('#s-msg').textContent = '圖片太大存不下，換一張小一點的試試。'; return; }
+    applyCover(); $('#s-msg').textContent = '封面換好了。';
+  } catch (err) { $('#s-msg').textContent = '這張圖讀不出來，換一張試試。'; }
+});
+$('#b-cover-reset').addEventListener('click', () => { try { localStorage.removeItem(COVK); } catch (e) {} applyCover(); $('#s-msg').textContent = '已恢復預設封面。'; });
+$('#b-export').addEventListener('click', () => {
+  const real = items.filter(x => !x.sample);
+  const blob = new Blob([JSON.stringify({ app: 'watchlist', v: 1, exported: today(), items: real }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `待看清單備份-${today()}.json`;
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  $('#s-msg').textContent = `已下載備份（${real.length} 部）。`;
+});
+$('#f-import').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const arr = (Array.isArray(d) ? d : d.items || []).map(norm).filter(Boolean).map(x => { delete x.sample; return x; });
+    if (!arr.length) { $('#s-msg').textContent = '這個檔案裡沒有清單資料。'; return; }
+    items = items.filter(x => !x.sample);
+    let added = 0, updated = 0;
+    for (const x of arr) { const i = items.findIndex(y => y.id === x.id); if (i >= 0) { items[i] = x; updated++; } else { items.push(x); added++; } }
+    if (!save()) return;
+    render();
+    $('#s-msg').textContent = `匯入完成：新增 ${added} 部${updated ? `，更新 ${updated} 部` : ''}。`;
+  } catch (err) { $('#s-msg').textContent = '讀不懂這個檔案，請選「下載備份檔」存下來的 .json。'; }
+});
+
+/* ---------- 提示 ---------- */
+let tt = 0;
+function toast(msg, act, fn) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act)}</button>` : ''}`;
+  t.hidden = false;
+  if (act) t.querySelector('button').addEventListener('click', () => { fn(); t.hidden = true; });
+  clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, act ? 6000 : 2600);
+}
+
+applyCover();
+render();
+}
+</script>
+</body>
+</html>
