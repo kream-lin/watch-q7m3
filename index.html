@@ -74,11 +74,11 @@ img{max-width:100%}
 /* 清單區 */
 .main{background:var(--pinkbg);padding:0 16px}
 .wrap{max-width:1240px;margin:auto}
-.bar{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border-radius:28px;padding:6px 10px 6px 6px;box-shadow:0 4px 0 rgba(193,63,118,.18)}
+.bar{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border-radius:28px;padding:6px;box-shadow:0 4px 0 rgba(193,63,118,.18)}
 .tabs{display:flex;gap:2px}
 .tab{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--pink-d)}
 .tab.on{background:var(--pink-d);color:#fff}
-.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--pink-m);margin-right:6px}
+.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--pink-m);margin:0 10px}
 .search:focus-within{border-color:var(--pink-d)}
 .search svg{width:20px;height:20px;flex:none;color:var(--pink-d)}
 .search input{width:100%;border:0;background:transparent;padding:10px 0;font-size:16px;outline:0}
@@ -126,10 +126,10 @@ select{min-height:44px;border:2px solid #fff;border-radius:999px;background:#fff
 @media (max-width:600px){
   .peek-one{display:none}
   .peek-two{display:block}
-  .peek-two i{display:block;position:relative;aspect-ratio:1000/208;background:url(img/peek.png) no-repeat left bottom/200% 100%}
+  .peek-two i{display:block;position:relative;aspect-ratio:1000/198;background:url(img/peek.png?v=2) no-repeat left bottom/200% 100%}
   .peek-two i+i{background-position:right bottom}
-  .peek-two i:first-child{margin-bottom:12px}
-  .peek-two i:first-child::after{content:"";position:absolute;left:10px;right:10px;bottom:-12px;height:14px;border-radius:999px;background:var(--bg);box-shadow:0 3px 0 var(--pink-m)}
+  .peek-two i:first-child{margin-bottom:4px}
+  .peek-two i:first-child::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;height:6px;border-radius:999px;background:var(--bg)}
 }
 .peek{width:min(420px,90%);height:auto}
 
@@ -360,7 +360,7 @@ textarea{resize:vertical}
     </div>
     <div id="list"></div>
     <div class="peekbox" aria-hidden="true">
-      <img class="art peek-one" src="img/peek.png" alt="" width="2000" height="208" loading="lazy">
+      <img class="art peek-one" src="img/peek.png?v=2" alt="" width="2000" height="198" loading="lazy">
       <div class="art peek-two"><i></i><i></i></div>
       <svg class="peek svgart" viewBox="0 0 420 96">
         <use href="#m-clap" x="40" y="14" width="120" height="144"/>
