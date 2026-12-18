@@ -158,7 +158,7 @@ body:has(dialog[open]){overflow:hidden}
 .lab,legend{display:block;margin:16px 0 6px;padding:0;font-weight:800;font-size:15px}
 legend{margin:0 0 6px}
 .lab:first-child{margin-top:0}
-legend small{font-weight:500;color:var(--soft);font-size:13px}
+legend small,.lab small,.rq small{font-weight:500;color:var(--soft);font-size:13px}
 fieldset{border:0;margin:18px 0 0;padding:0}
 input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:14px;background:#fff;padding:11px 14px;font-size:16px}
 input[type=text]:focus,textarea:focus{outline:0;border-color:var(--pink-d)}
@@ -198,7 +198,9 @@ textarea{resize:vertical}
 .cov{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .msg{margin:14px 0 0;font-weight:700;color:var(--pink-d);min-height:1.5em}
 @media(min-width:601px){dialog.rate{width:min(420px,calc(100% - 24px))}}
-.rb{padding:26px 22px 18px;text-align:center}
+.rb{flex:1;min-height:0;overflow:auto;padding:24px 22px 18px;text-align:center}
+.rb .lab,.rb textarea{text-align:left}
+.rb .lab{margin-top:10px}
 .rb h2{margin:0;font-size:24px;font-weight:800;color:var(--pink-d)}
 .rt{margin:6px 0 0;font-weight:800;font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rq{margin:14px 0 0;font-size:15px;color:var(--soft)}
@@ -210,6 +212,22 @@ textarea{resize:vertical}
 .rstars.sm{justify-content:flex-start;margin:0 0 0 -4px}
 .rstars.sm button{width:46px;height:46px}
 .rlab{min-height:1.5em;margin:4px 0 0;font-weight:800;color:var(--pink-d)}
+.rv{margin:6px 2px 0;padding-left:8px;border-left:3px solid var(--pink-m);font-size:14px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dv{display:flex;gap:16px;align-items:flex-start}
+.dv .pst{flex:none;width:112px}
+.dv .ph b{font-size:14px}
+.dv-info{flex:1;min-width:0}
+.dv-t{margin:0;font-size:20px;font-weight:800;line-height:1.3}
+.dv-m{margin:4px 0 0;font-size:14px;font-weight:700;color:var(--soft)}
+.dv-r{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0}
+.dv-r .rs{margin:0}
+.dv-r .rs svg{width:24px;height:24px}
+.dv-r b{font-size:14px;color:var(--pink-d)}
+.dv-info .gs{margin-top:8px}
+.rvbox{margin:16px 0 0;padding:14px 16px;background:#fff;border-radius:18px}
+.rvbox h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--pink-d)}
+.rvbox p{margin:0;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.rvbox p.none{color:var(--soft);font-size:15px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;width:max-content;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(74,58,64,.3)}
 .toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:800}
 @media(max-width:600px){
@@ -358,7 +376,7 @@ textarea{resize:vertical}
         <button type="button" class="tab" role="tab" data-tab="movie">電影</button>
         <button type="button" class="tab" role="tab" data-tab="series">影集</button>
       </div>
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="搜尋片名、類型、備註" aria-label="搜尋清單"></label>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="搜尋片名、類型、備註、心得" aria-label="搜尋清單"></label>
     </div>
     <div class="filters">
       <div class="chips" id="regions" aria-label="地區"></div>
@@ -431,10 +449,14 @@ textarea{resize:vertical}
         <legend>類型 <small>可複選</small></legend>
         <div class="chips fchips" id="f-genres"></div>
       </fieldset>
-      <fieldset id="f-ratebox" hidden>
-        <legend>評分 <small>再點一次同一顆星可以清除</small></legend>
-        <div class="rstars sm" id="f-stars"></div>
-      </fieldset>
+      <div id="f-donebox" hidden>
+        <fieldset>
+          <legend>評分 <small>再點一次同一顆星可以清除</small></legend>
+          <div class="rstars sm" id="f-stars"></div>
+        </fieldset>
+        <label class="lab" for="f-review">心得</label>
+        <textarea id="f-review" rows="4" maxlength="2000" placeholder="看完的感覺、最喜歡的一幕…"></textarea>
+      </div>
 
       <label class="lab" for="f-note">備註</label>
       <textarea id="f-note" rows="2" placeholder="誰推薦的、想跟誰一起看…"></textarea>
@@ -483,14 +505,30 @@ textarea{resize:vertical}
     <div class="rb">
       <h2 id="drate-h">看完了！</h2>
       <p class="rt" id="rate-title"></p>
-      <p class="rq">給幾顆星？點一下就完成</p>
+      <p class="rq">給幾顆星？<small>可以不選</small></p>
       <div class="rstars" id="rate-stars" role="group" aria-label="評分"></div>
       <p class="rlab" id="rate-lab" aria-live="polite">&nbsp;</p>
+      <label class="lab" for="rate-review">一句話心得 <small>可以不寫</small></label>
+      <textarea id="rate-review" rows="3" maxlength="2000" placeholder="看完的感覺、最喜歡的一幕…"></textarea>
     </div>
     <footer class="df">
       <button type="button" class="btn s ghost" id="rate-cancel">取消</button>
       <span class="sp"></span>
-      <button type="button" class="btn s ghost" id="rate-skip">先不評分</button>
+      <button type="button" class="btn s" id="rate-done">完成</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="dview" aria-labelledby="dview-h">
+  <div class="sheet">
+    <header class="dh">
+      <h2 id="dview-h">影評</h2>
+      <button type="button" class="x" id="v-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="db" id="v-body"></div>
+    <footer class="df">
+      <span class="sp"></span>
+      <button type="button" class="btn s" id="v-edit">編輯</button>
     </footer>
   </div>
 </dialog>
@@ -545,17 +583,17 @@ const W = 'https://upload.wikimedia.org/wikipedia/zh/';
 const Z = 'https://zh.wikipedia.org/zh-tw/';
 const SAMPLES = [
   ['寄生上流','movie','kr',['喜劇','驚悚'],'0/00/Parasite_%282019_film%29.jpg','寄生上流','朋友說一定要看'],
-  ['你的名字。','movie','jp',['動畫','愛情','奇幻'],'4/4e/Your_name_poster.jpg','你的名字。','',5],
+  ['你的名字。','movie','jp',['動畫','愛情','奇幻'],'4/4e/Your_name_poster.jpg','你的名字。','',5,'彗星那段畫面美到想暫停，配樂一響就起雞皮疙瘩。'],
   ['那些年，我們一起追的女孩','movie','tw',['愛情'],'6/6a/You_Are_the_Apple_of_My_Eye.jpg','那些年，我們一起追的女孩',''],
   ['奧本海默','movie','west',['劇情','驚悚'],'7/7a/Oppenheimer_%28film%29_poster.jpg','奧本海默_(電影)',''],
   ['黑暗榮耀','series','kr',['驚悚','犯罪'],'9/97/The_Glory_%28TV_series%29.jpg','黑暗荣耀','週末一口氣追完'],
-  ['想見你','series','tw',['愛情','奇幻'],'7/77/Someday_or_One_Day.png','想見你_(電視劇)','',4],
+  ['想見你','series','tw',['愛情','奇幻'],'7/77/Someday_or_One_Day.png','想見你_(電視劇)','',4,'時間線有點燒腦，要專心看，但結局很值得。'],
   ['繁花','series','cn',['劇情'],'7/71/Blossoms_Shanghai.jpeg','繁花_(電視劇)',''],
   ['大熊餐廳','series','west',['喜劇','劇情'],'e/ea/The_Bear_Poster_2022.png','大熊餐廳',''],
   ['法醫女王','series','jp',['懸疑'],'6/60/UNNATURAL_poster.png','法醫女王','']
-].map(([title, kind, region, genres, p, w, note, done], i) => ({
+].map(([title, kind, region, genres, p, w, note, done, review], i) => ({
   id: 'sample' + i, title, kind, region, genres, poster: W + p, wiki: Z + encodeURIComponent(w),
-  note, added: 1700000000000 - i * 1000, done: !!done, doneAt: done ? Date.now() - i * 86400000 : 0, rating: done || 0, sample: true
+  note, added: 1700000000000 - i * 1000, done: !!done, doneAt: done ? Date.now() - i * 86400000 : 0, rating: done || 0, review: review || '', sample: true
 }));
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -576,7 +614,7 @@ function norm(x) {
     genres: Array.isArray(x.genres) ? x.genres.filter(g => GENRES.includes(g)) : [],
     poster: safeImg(x.poster), wiki: safeLink(x.wiki), note: String(x.note || '').slice(0, 500),
     added: Number(x.added) || Date.now(), done: !!x.done, doneAt: 0,
-    rating: Math.max(0, Math.min(5, Math.round(Number(x.rating) || 0)))
+    rating: Math.max(0, Math.min(5, Math.round(Number(x.rating) || 0))), review: String(x.review || '').slice(0, 2000)
   };
   if (it.done) it.doneAt = Number(x.doneAt) || it.added;
   if (x.sample) it.sample = true;
@@ -620,7 +658,7 @@ function visible(kind) {
   let r = items.filter(it => it.kind === kind && inView(it));
   if (ui.region !== 'all') r = r.filter(it => it.region === ui.region);
   if (ui.genre) r = r.filter(it => it.genres.includes(ui.genre));
-  if (q) r = r.filter(it => [it.title, it.note, it.genres.join(' '), regLabel(it.kind, it.region)].join(' ').toLowerCase().includes(q));
+  if (q) r = r.filter(it => [it.title, it.note, it.review, it.genres.join(' '), regLabel(it.kind, it.region)].join(' ').toLowerCase().includes(q));
   const s = ui.sort, t = it => ui.view === 'done' ? it.doneAt : it.added;
   r.sort(s === 'old' ? (a, b) => t(a) - t(b) : s === 'name' ? (a, b) => a.title.localeCompare(b.title, 'zh-Hant-TW')
     : s === 'rate' ? (a, b) => (b.rating || 0) - (a.rating || 0) || b.doneAt - a.doneAt : (a, b) => t(b) - t(a));
@@ -638,9 +676,9 @@ function card(it) {
   const g = it.genres.map(x => `<span>${esc(x)}</span>`).join('');
   return `<article class="card" data-id="${esc(it.id)}">
     <button type="button" class="chk" aria-pressed="${it.done}" aria-label="${it.done ? '移回待看清單' : '看完了，移到完成清單'}：${esc(it.title)}"><i>${tick}</i></button>
-    <div class="hit" role="button" tabindex="0" aria-label="${esc(it.title)}，點一下編輯">
+    <div class="hit" role="button" tabindex="0" aria-label="${esc(it.title)}，${it.done ? '點一下看影評' : '點一下編輯'}">
       <div class="pst">${p ? `<img src="${esc(p)}" alt="" loading="lazy" data-poster>` : ''}<div class="ph"${p ? ' hidden' : ''}>${sparkMini}<b>${esc(it.title)}</b></div><span class="tag">${esc(regLabel(it.kind, it.region))}</span></div>
-      <h3>${esc(it.title)}</h3>${it.done && it.rating ? `<p class="rs" aria-label="${it.rating} 顆星（滿分 5 顆）">${starRow(it.rating)}</p>` : ''}${g ? `<div class="gs">${g}</div>` : ''}${it.done ? `<p class="da">看完於 ${fmtDate(it.doneAt)}</p>` : ''}${it.note ? `<p class="nt">${esc(it.note)}</p>` : ''}
+      <h3>${esc(it.title)}</h3>${it.done && it.rating ? `<p class="rs" aria-label="${it.rating} 顆星（滿分 5 顆）">${starRow(it.rating)}</p>` : ''}${it.done && it.review ? `<p class="rv">${esc(it.review)}</p>` : ''}${g ? `<div class="gs">${g}</div>` : ''}${it.done ? `<p class="da">看完於 ${fmtDate(it.doneAt)}</p>` : ''}${!it.done && it.note ? `<p class="nt">${esc(it.note)}</p>` : ''}
     </div>
   </article>`;
 }
@@ -702,17 +740,19 @@ $('#list').addEventListener('click', e => {
   if (a) { if (a.dataset.act === 'add') openNew(); else { ui.region = 'all'; ui.genre = ''; ui.q = ''; $('#q').value = ''; saveUi(); render(); } return; }
   const k = e.target.closest('.chk');
   if (k) { const id = k.closest('.card').dataset.id, it = items.find(x => x.id === id); if (it && !it.done) openRate(id); else setDone(id, false); return; }
-  const h = e.target.closest('.hit'); if (h) openEdit(h.closest('.card').dataset.id);
+  const h = e.target.closest('.hit'); if (h) openCard(h.closest('.card').dataset.id);
 });
 $('#list').addEventListener('keydown', e => {
   const h = e.target.closest('.hit');
-  if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEdit(h.closest('.card').dataset.id); }
+  if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCard(h.closest('.card').dataset.id); }
 });
-function setDone(id, done, rating) {
+function openCard(id) { const it = items.find(x => x.id === id); if (it && it.done) openView(id); else openEdit(id); }
+function setDone(id, done, rating, review) {
   const it = items.find(x => x.id === id); if (!it) return;
-  const prev = { done: it.done, doneAt: it.doneAt, rating: it.rating || 0 };
+  const prev = { done: it.done, doneAt: it.doneAt, rating: it.rating || 0, review: it.review || '' };
   it.done = done; it.doneAt = done ? Date.now() : 0;
   if (rating !== undefined) it.rating = rating;
+  if (review !== undefined) it.review = review;
   save(); render();
   const t = `《${it.title}》`;
   toast(done ? `${t}${it.rating ? ' ' + '★'.repeat(it.rating) : ''} 移到完成清單` : `${t}移回待看清單`, '復原', () => { Object.assign(it, prev); save(); render(); });
@@ -720,32 +760,61 @@ function setDone(id, done, rating) {
 
 /* ---------- 看完評分 ---------- */
 const drate = $('#drate');
-let rateId = null, rateBusy = false;
-const rateOf = () => (items.find(x => x.id === rateId) || {}).rating || 0;
+let rateId = null, rateSel = 0;
 $('#rate-stars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" aria-label="${i} 顆星：${RATE_LAB[i]}">${starSvg(false)}</button>`).join('');
 function paintRate(v) {
-  $$('#rate-stars svg').forEach((s, i) => s.classList.toggle('on', i < v));
+  $$('#rate-stars button').forEach((b, i) => { b.querySelector('svg').classList.toggle('on', i < v); b.setAttribute('aria-pressed', i + 1 === rateSel); });
   $('#rate-lab').textContent = RATE_LAB[v] || '\u00a0';
 }
 function openRate(id) {
   const it = items.find(x => x.id === id); if (!it) return;
-  rateId = id; rateBusy = false;
+  rateId = id; rateSel = it.rating || 0;
   $('#rate-title').textContent = `《${it.title}》`;
-  paintRate(it.rating || 0);
+  $('#rate-review').value = it.review || '';
+  paintRate(rateSel);
   drate.showModal();
+  drate.querySelector('.rb').scrollTop = 0;
 }
 $('#rate-stars').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || rateBusy) return;
-  rateBusy = true; const v = +b.dataset.v; paintRate(v);
-  setTimeout(() => { drate.close(); setDone(rateId, true, v); }, 320);
+  const b = e.target.closest('button'); if (!b) return;
+  const v = +b.dataset.v; rateSel = rateSel === v ? 0 : v; paintRate(rateSel);
 });
-const previewRate = e => { const b = e.target.closest('button'); if (b && !rateBusy) paintRate(+b.dataset.v); };
+const previewRate = e => { const b = e.target.closest('button'); if (b) paintRate(+b.dataset.v); };
 $('#rate-stars').addEventListener('mouseover', previewRate);
 $('#rate-stars').addEventListener('focusin', previewRate);
-$('#rate-stars').addEventListener('mouseleave', () => { if (!rateBusy) paintRate(rateOf()); });
-$('#rate-skip').addEventListener('click', () => { drate.close(); setDone(rateId, true); });
+$('#rate-stars').addEventListener('mouseleave', () => paintRate(rateSel));
+$('#rate-stars').addEventListener('focusout', e => { if (!e.currentTarget.contains(e.relatedTarget)) paintRate(rateSel); });
+$('#rate-done').addEventListener('click', () => { drate.close(); setDone(rateId, true, rateSel, $('#rate-review').value.trim()); });
 $('#rate-cancel').addEventListener('click', () => drate.close());
-drate.addEventListener('click', e => { if (e.target === drate) drate.close(); });
+
+/* ---------- 影評頁（完成的片） ---------- */
+const dview = $('#dview');
+let viewId = null;
+function openView(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  viewId = id;
+  const p = safeImg(it.poster), l = safeLink(it.wiki);
+  const g = it.genres.map(x => `<span>${esc(x)}</span>`).join('');
+  $('#v-body').innerHTML = `<div class="dv">
+      <div class="pst">${p ? `<img src="${esc(p)}" alt="" data-poster>` : ''}<div class="ph"${p ? ' hidden' : ''}>${sparkMini}<b>${esc(it.title)}</b></div></div>
+      <div class="dv-info">
+        <p class="dv-t">${esc(it.title)}</p>
+        <p class="dv-m">${KIND[it.kind]} · ${esc(regLabel(it.kind, it.region))}</p>
+        ${it.rating ? `<div class="dv-r"><span class="rs" aria-label="${it.rating} 顆星（滿分 5 顆）">${starRow(it.rating)}</span><b>${RATE_LAB[it.rating]}</b></div>` : '<p class="dv-m">還沒評分</p>'}
+        <p class="da">看完於 ${fmtDate(it.doneAt)}</p>
+        ${g ? `<div class="gs">${g}</div>` : ''}
+      </div>
+    </div>
+    <div class="rvbox"><h4>心得</h4>${it.review ? `<p>${esc(it.review)}</p>` : '<p class="none">還沒寫心得，按下面的「寫心得」補上。</p>'}</div>
+    ${it.note ? `<div class="rvbox"><h4>備註</h4><p>${esc(it.note)}</p></div>` : ''}
+    ${l ? `<p class="wl"><a href="${esc(l)}" target="_blank" rel="noopener">在維基百科打開這部 ↗</a></p>` : ''}`;
+  $('#v-edit').textContent = it.review ? '編輯' : '寫心得';
+  dview.showModal();
+  $('#v-body').scrollTop = 0;
+}
+$('#v-x').addEventListener('click', () => dview.close());
+dview.addEventListener('click', e => { if (e.target === dview) dview.close(); });
+$('#v-edit').addEventListener('click', () => { const id = viewId, toReview = true; dview.close(); openEdit(id, toReview); });
 $('#b-clear').addEventListener('click', () => { items = items.filter(x => !x.sample); save(); render(); toast('範例清掉了'); });
 
 /* ---------- 新增／編輯 ---------- */
@@ -780,7 +849,8 @@ function fill(it) {
   $('#k-' + (it.kind === 'series' ? 'series' : 'movie')).checked = true;
   renderFRegions(it.region || '');
   setGenres(it.genres || []);
-  draftRating = it.rating || 0; $('#f-ratebox').hidden = !it.done; paintF();
+  draftRating = it.rating || 0; $('#f-donebox').hidden = !it.done; paintF();
+  $('#f-review').value = it.review || '';
   results = []; $('#results').innerHTML = '';
   status(HINT); $('#f-err').textContent = '';
   renderPoster(); renderWiki();
@@ -794,11 +864,15 @@ function openNew() {
   dlg.showModal();
   setTimeout(() => $('#f-title').focus(), 60);
 }
-function openEdit(id) {
+function openEdit(id, toReview) {
   const it = items.find(x => x.id === id); if (!it) return;
   editId = id; fill(it);
   $('#dlg-h').textContent = it.sample ? '編輯範例' : '編輯'; $('#b-del').hidden = false;
   dlg.showModal();
+  if (toReview && it.done) setTimeout(() => {
+    $('#f-donebox').scrollIntoView({ block: 'start' });
+    if (!it.review) $('#f-review').focus({ preventScroll: true });
+  }, 60);
 }
 function closeDlg() { clearTimeout(tmr); if (ctrl) ctrl.abort(); dlg.close(); }
 
@@ -954,7 +1028,7 @@ $('#form').addEventListener('submit', e => {
     genres: $$('#f-genres input:checked').map(x => x.value),
     poster: safeImg(draft.poster), wiki: safeLink(draft.wiki), note: $('#f-note').value.trim()
   };
-  if (editId && !$('#f-ratebox').hidden) data.rating = draftRating;
+  if (editId && !$('#f-donebox').hidden) { data.rating = draftRating; data.review = $('#f-review').value.trim().slice(0, 2000); }
   const hadSamples = items.some(x => x.sample);
   let msg;
   if (editId) {
@@ -962,7 +1036,7 @@ $('#form').addEventListener('submit', e => {
     if (it) { Object.assign(it, data); delete it.sample; }
     msg = '已更新';
   } else {
-    items.unshift({ id: uid(), ...data, added: Date.now(), done: false, doneAt: 0, rating: 0 });
+    items.unshift({ id: uid(), ...data, added: Date.now(), done: false, doneAt: 0, rating: 0, review: '' });
     msg = `已加入《${title}》`;
     if (ui.view === 'done') { ui.view = 'todo'; saveUi(); }
   }
