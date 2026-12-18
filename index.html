@@ -567,16 +567,16 @@ const REGION_EN = [
   ['other', /Hong Kong|Thai|Indian|Filipino|Indonesian|Vietnamese|Malaysian|Singaporean/]
 ];
 const GENRES_ZH = [
-  ['劇情',/劇情|剧情/],['愛情',/愛情|爱情|浪漫|戀愛|恋爱|純愛/],['喜劇',/喜劇|喜剧|幽默|搞笑/],['動作',/動作|动作/],
-  ['懸疑',/懸疑|悬疑|推理/],['犯罪',/犯罪|黑幫|警匪/],['驚悚',/驚悚|惊悚/],['恐怖',/恐怖/],['科幻',/科幻/],
-  ['奇幻',/奇幻|魔幻|超自然|穿越/],['動畫',/動畫|动画|卡通/],['古裝',/古裝|古装|歷史|历史|武俠|武侠|宮廷/],
+  ['劇情',/劇情|剧情/],['愛情',/愛情|爱情|浪漫|戀愛|恋爱|純愛/],['喜劇',/喜劇|喜剧|幽默|搞笑|諷刺/],['動作',/動作|动作|武打|功夫|超級英雄|超级英雄/],
+  ['懸疑',/懸疑|悬疑|推理|偵探|侦探/],['犯罪',/犯罪|黑幫|黑帮|警匪|黑道/],['驚悚',/驚悚|惊悚/],['恐怖',/恐怖|殭屍|僵尸|喪屍|丧尸|靈異/],['科幻',/科幻/],
+  ['奇幻',/奇幻|魔幻|超自然|穿越|仙俠|仙侠/],['動畫',/動畫|动画|卡通/],['古裝',/古裝|古装|武俠|武侠|宮廷|宫廷|仙俠|仙侠|宮鬥|宫斗/],
   ['家庭',/家庭|親情/],['音樂',/音樂|音乐|歌舞/],['戰爭',/戰爭|战争/],['紀錄片',/紀錄片|纪录片|紀實/]
 ];
 const GENRES_EN = [
-  ['劇情',/\bdrama\b/i],['愛情',/romance|romantic/i],['喜劇',/comedy|comedic|sitcom|satirical/i],['動作',/\baction\b/i],
-  ['懸疑',/mystery/i],['犯罪',/crime/i],['驚悚',/thriller/i],['恐怖',/horror/i],['科幻',/science fiction|sci-fi/i],
-  ['奇幻',/fantasy|supernatural/i],['動畫',/animated|animation|anime/i],['古裝',/historical|period drama/i],
-  ['家庭',/family/i],['音樂',/musical/i],['戰爭',/\bwar\b/i],['紀錄片',/documentary/i]
+  ['劇情',/\bdrama\b/i],['愛情',/romance|romantic/i],['喜劇',/comedy|comedic|sitcom|satir/i],['動作',/\baction\b|martial arts|superhero|kung fu/i],
+  ['懸疑',/mystery|detective|whodunit/i],['犯罪',/crime|gangster|heist|yakuza|mafia/i],['驚悚',/thriller/i],['恐怖',/horror|zombie|slasher/i],['科幻',/science fiction|sci-fi/i],
+  ['奇幻',/fantasy|supernatural|xianxia/i],['動畫',/animated|animation|anime/i],['古裝',/costume drama|wuxia|xianxia|sageuk|jidaigeki/i],
+  ['家庭',/family/i],['音樂',/musical|\bmusic\b/i],['戰爭',/\bwar\b/i],['紀錄片',/documentary/i]
 ];
 
 const W = 'https://upload.wikimedia.org/wikipedia/zh/';
@@ -600,6 +600,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const safeImg = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^data:image\//.test(u)) ? u : '';
 const safeLink = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const HIST = /歷史|历史|historical|period drama/i;
+// 依類型字詞挑出類型；「歷史」在亞洲作品才算古裝（像《奧本海默》這種西方歷史片不算）
+function genresOf(zh, en, region) {
+  const out = new Set();
+  if (zh) GENRES_ZH.forEach(([g, r]) => { if (r.test(zh)) out.add(g); });
+  if (en) GENRES_EN.forEach(([g, r]) => { if (r.test(en)) out.add(g); });
+  if (region && region !== 'west' && HIST.test(`${zh} ${en}`)) out.add('古裝');
+  return out;
+}
 const regLabel = (kind, code) => (REG[kind].find(r => r[0] === code) || [0, '其他'])[1];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fmtDate = ts => { const d = new Date(ts); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
@@ -879,7 +888,7 @@ function closeDlg() { clearTimeout(tmr); if (ctrl) ctrl.abort(); dlg.close(); }
 $('#b-add').addEventListener('click', openNew);
 $('#b-x').addEventListener('click', closeDlg);
 $('#b-cancel').addEventListener('click', closeDlg);
-dlg.addEventListener('close', () => { clearTimeout(tmr); if (ctrl) ctrl.abort(); });
+dlg.addEventListener('close', () => { clearTimeout(tmr); if (ctrl) ctrl.abort(); if (wdCtrl) wdCtrl.abort(); pickSeq++; });
 
 $('#form').addEventListener('change', e => { if (e.target.name === 'kind') renderFRegions(curRegion()); });
 $('.src').addEventListener('click', e => {
@@ -899,13 +908,14 @@ $('#f-title').addEventListener('keydown', e => {
 });
 
 async function search(q) {
-  const my = ++seq; if (ctrl) ctrl.abort(); ctrl = new AbortController();
+  const my = ++seq; pickSeq++; if (ctrl) ctrl.abort(); ctrl = new AbortController();
   const host = src === 'en' ? 'en' : 'zh';
   status('搜尋維基百科中…');
   const p = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', origin: '*',
     generator: 'search', gsrsearch: q, gsrlimit: '8', gsrnamespace: '0',
-    prop: 'pageimages|extracts|info', inprop: 'url', piprop: 'thumbnail', pithumbsize: '400', pilicense: 'any',
+    prop: 'pageimages|extracts|info|pageprops', inprop: 'url|varianttitles', ppprop: 'wikibase_item',
+    piprop: 'thumbnail', pithumbsize: '400', pilicense: 'any',
     exintro: '1', explaintext: '1', exchars: '240', exlimit: 'max'
   });
   if (host === 'zh') p.set('variant', 'zh-tw');
@@ -914,9 +924,9 @@ async function search(q) {
     const d = await r.json();
     if (my !== seq) return;
     const pages = (d.query && d.query.pages) || [];
-    results = pages.map(pg => parsePage(pg, host))
-      .filter(r => !/可以指|可能是指|可以是指|may refer to|may also refer to/i.test(r.ex.slice(0, 80)))
-      .sort((a, b) => a.score - b.score).slice(0, 6);
+    results = pages.map(pg => parsePage(pg, host, q))
+      .filter(r => !/可以指|可能是指|可以是指|可能表示|may refer to|may also refer to/i.test(r.ex.slice(0, 80)))
+      .sort((a, b) => a.score - b.score || a.idx - b.idx).slice(0, 6);
     renderResults();
     status(results.length ? '點一下正確的那一部，會自動帶入海報和分類。' : (host === 'zh' ? '找不到。換個名字、改搜英文維基，或直接手動填寫。' : '找不到。換個名字試試，或直接手動填寫。'));
   } catch (e) {
@@ -925,16 +935,22 @@ async function search(q) {
   }
 }
 
-function parsePage(pg, host) {
+const normT = t => String(t || '').toLowerCase().replace(/[\s。．.·・:：、，,!！?？'"「」『』《》\-–—]/g, '');
+function parsePage(pg, host, q) {
   const ex = String(pg.extract || '').replace(/\s+/g, ' ').trim();
+  const vt = host === 'zh' && pg.varianttitles && pg.varianttitles['zh-tw'] || pg.title || '';
+  const base = String(vt).replace(/\s*[（(][^()（）]*[)）]$/, '');
   let name = '';
   if (host === 'zh') { const m = ex.match(/^《([^》]{1,60})》/); if (m) name = m[1]; }
-  if (!name) name = String(pg.title || '').replace(/\s*[（(][^()（）]*[)）]$/, '');
+  const nq = normT(q), exact = normT(base) === nq || normT(name) === nq;
+  if (normT(base) === nq || !name) name = base;
   const guess = host === 'zh' ? guessZh(ex) : guessEn(ex);
   let url = safeLink(pg.fullurl) || `https://${host}.wikipedia.org/wiki/${encodeURIComponent(pg.title || '')}`;
   if (host === 'zh') url = url.replace('/wiki/', '/zh-tw/');
   const thumb = safeImg(pg.thumbnail && pg.thumbnail.source);
-  return { name, ex, thumb, url, guess, score: (pg.index || 99) - (guess.hit ? 20 : 0) - (thumb ? 1 : 0) };
+  const qid = pg.pageprops && /^Q\d+$/.test(pg.pageprops.wikibase_item) ? pg.pageprops.wikibase_item : '';
+  const idx = pg.index || 99;
+  return { name, ex, thumb, url, guess, qid, idx, score: idx - (guess.hit ? 20 : 0) - (exact ? 30 : 0) - (thumb ? 1 : 0) };
 }
 
 function findRegion(t, list) {
@@ -956,41 +972,94 @@ function guessZh(ex) {
     kind = /劇集|影集|電視劇|連續劇|網路劇|電視動畫/.test(sent) ? 'series' : /電影|影片|片/.test(sent) ? 'movie' : '';
   }
   const person = /演員|歌手|導演|編劇|模特|主持人|作家|藝人|偶像|樂團|運動員/.test(seg);
-  return {
-    kind, region: findRegion(seg, REGION_ZH) || findRegion(sent, REGION_ZH),
-    genres: GENRES_ZH.filter(([, r]) => r.test(seg)).map(([g]) => g),
-    hit: !!kind && !person
-  };
+  const region = findRegion(seg, REGION_ZH) || findRegion(sent, REGION_ZH);
+  return { kind, region, genres: [...genresOf(seg, '', region)], hit: !!kind && !person };
 }
 function guessEn(ex) {
   const sent = ex.split(/\.\s/)[0];
   const kind = /television|TV series|miniseries|web series|sitcom|anime series|drama series|soap opera/i.test(sent) ? 'series' : /\bfilm\b|\bmovie\b/i.test(sent) ? 'movie' : '';
   const person = /\b(actor|actress|singer|director|writer|rapper|model|politician|footballer|born)\b/i.test(sent);
-  return {
-    kind, region: findRegion(sent, REGION_EN),
-    genres: GENRES_EN.filter(([, r]) => r.test(sent)).map(([g]) => g),
-    hit: !!kind && !person
-  };
+  const region = findRegion(sent, REGION_EN);
+  return { kind, region, genres: [...genresOf('', sent, region)], hit: !!kind && !person };
 }
 
 function renderResults() {
   $('#results').innerHTML = results.map((r, i) => `<button type="button" class="res" data-i="${i}">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : '<span class="noimg">沒有圖</span>'}<span><b>${esc(r.name)}</b><small>${esc(r.ex.slice(0, 80))}</small></span></button>`).join('');
 }
-$('#results').addEventListener('click', e => {
-  const b = e.target.closest('.res'); if (!b) return;
-  const i = +b.dataset.i, r = results[i]; if (!r) return;
-  $('#f-title').value = r.name;
-  draft.poster = r.thumb || draft.poster;
-  draft.wiki = r.url;
-  const g = r.guess, before = curRegion();
+/* ---------- Wikidata：用維基的結構化資料判斷種類、地區、類型 ---------- */
+let wdCtrl = null, pickSeq = 0;
+const wdApi = (params, signal) => fetch('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params }), { signal }).then(r => r.json());
+const claimIds = (c, p) => (c[p] || []).map(s => s && s.mainsnak && s.mainsnak.datavalue && s.mainsnak.datavalue.value && s.mainsnak.datavalue.value.id).filter(x => /^Q\d+$/.test(x || ''));
+const WEST_RE = /United States|United Kingdom|England|Scotland|Wales|Ireland|France|Germany|Italy|Spain|Portugal|Canada|Australia|New Zealand|Denmark|Sweden|Norway|Finland|Iceland|Netherlands|Belgium|Luxembourg|Switzerland|Austria|Poland|Czech|Hungary|Greece|Romania|Russia|Ukraine|Mexico|Brazil|Argentina|Chile|Colombia/i;
+function countryCode(en) {
+  if (!en) return '';
+  if (/People's Republic of China|^China$/i.test(en)) return 'cn';
+  if (/Taiwan|Republic of China/i.test(en)) return 'tw';
+  if (/South Korea|^Korea$/i.test(en)) return 'kr';
+  if (/^Japan$/i.test(en)) return 'jp';
+  if (WEST_RE.test(en)) return 'west';
+  return 'other';
+}
+async function wdGuess(qid, signal) {
+  const d = await wdApi({ action: 'wbgetentities', ids: qid, props: 'claims' }, signal);
+  const c = (d.entities && d.entities[qid] && d.entities[qid].claims) || {};
+  const p31 = claimIds(c, 'P31').slice(0, 8), p495 = claimIds(c, 'P495').slice(0, 6), p136 = claimIds(c, 'P136').slice(0, 20);
+  const ids = [...new Set([...p31, ...p495, ...p136])];
+  if (!ids.length) return null;
+  const l = await wdApi({ action: 'wbgetentities', ids: ids.join('|'), props: 'labels', languages: 'zh-tw|zh-hant|zh|en' }, signal);
+  const lab = id => { const L = (l.entities && l.entities[id] && l.entities[id].labels) || {}; return { zh: (L['zh-tw'] || L['zh-hant'] || L.zh || {}).value || '', en: (L.en || {}).value || '' }; };
+  const t31 = p31.map(id => lab(id).en).join(' | ');
+  const kind = /television film|TV film|television movie/i.test(t31) ? 'movie'
+    : /television|TV series|web series|miniseries|serial|drama series|soap opera|anime series/i.test(t31) ? 'series'
+    : /\bfilm\b|movie/i.test(t31) ? 'movie' : '';
+  let region = '';
+  for (const id of p495) { region = countryCode(lab(id).en); if (region) break; }
+  const gs = new Set();
+  p136.forEach(id => { const x = lab(id); genresOf(x.zh, x.en, region).forEach(g => gs.add(g)); });
+  if (/anime|animated|animation/i.test(t31)) gs.add('動畫');
+  return { kind, region, genres: [...gs] };
+}
+function applyGuess(g, before) {
   if (g.kind) $('#k-' + g.kind).checked = true;
   let reg = g.region; if (curKind() === 'movie' && reg === 'cn') reg = 'other';
   renderFRegions(reg || before);
   if (g.genres.length) setGenres(g.genres);
+}
+function guessMsg(name, g) {
+  const k = curKind(), reg = curRegion(), gs = GENRES.filter(x => g.genres.includes(x));
+  const parts = [KIND[k], reg ? regLabel(k, reg) : '地區請自己選'];
+  if (gs.length) parts.push(gs.join('、'));
+  return `已帶入《${name}》：${parts.join('・')}。不對的話直接在下面改。`;
+}
+$('#results').addEventListener('click', async e => {
+  const b = e.target.closest('.res'); if (!b) return;
+  const i = +b.dataset.i, r = results[i]; if (!r) return;
+  const my = ++pickSeq;
+  $('#f-title').value = r.name;
+  draft.poster = r.thumb || draft.poster;
+  draft.wiki = r.url;
+  const before = curRegion();
+  let g = r.guess;
+  applyGuess(g, before);
   renderPoster(); renderWiki();
   $$('#results .res').forEach((x, j) => x.classList.toggle('on', j === i));
-  status(`已帶入《${r.name}》。分類不對的話，直接在下面改。`);
   $('#f-err').textContent = '';
+  if (r.qid) {
+    status(`已帶入《${r.name}》，正在判斷分類…`);
+    if (wdCtrl) wdCtrl.abort();
+    wdCtrl = new AbortController();
+    try {
+      const w = await wdGuess(r.qid, wdCtrl.signal);
+      if (my !== pickSeq || !dlg.open) return;
+      if (w) {
+        g = { kind: w.kind || g.kind, region: w.region || g.region, genres: [...new Set([...w.genres, ...g.genres])] };
+        applyGuess(g, before);
+      }
+    } catch (err) {
+      if (err.name === 'AbortError' || my !== pickSeq || !dlg.open) return;
+    }
+  }
+  status(guessMsg(r.name, g));
 });
 
 async function shrink(file, max) {
